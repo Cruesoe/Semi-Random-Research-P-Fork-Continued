@@ -4,8 +4,7 @@ using Verse;
 
 namespace CM_Semi_Random_Research
 {
-    // The gate every research UI passes through while "Prohibit normal project selection" is on.
-    // This mod's own window and bookkeeping go through ResearchTracker.SetVanillaProjectUngated.
+    // Gate for every research UI while "Prohibit normal project selection" is on; this mod's own calls use ResearchTracker.SetVanillaProjectUngated.
     [HarmonyPatch(typeof(ResearchManager), nameof(ResearchManager.SetCurrentProject), new[] { typeof(ResearchProjectDef) })]
     public static class Patch_ResearchManager_SetCurrentProject
     {

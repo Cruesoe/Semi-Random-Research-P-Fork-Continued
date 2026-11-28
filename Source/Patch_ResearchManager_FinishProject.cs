@@ -7,8 +7,7 @@ using Verse;
 
 namespace CM_Semi_Random_Research
 {
-    // Vanilla finishes unfinished prerequisites first, through nested FinishProject calls, passing on the caller's flags.
-    // Each project is collected once it is marked finished, and the whole chain is handed to the tracker when the outermost call returns.
+    // Vanilla finishes unfinished prerequisites through nested FinishProject calls; the whole chain goes to the tracker when the outermost call returns.
     [HarmonyPatch(typeof(ResearchManager), nameof(ResearchManager.FinishProject))]
     public static class Patch_ResearchManager_FinishProject
     {

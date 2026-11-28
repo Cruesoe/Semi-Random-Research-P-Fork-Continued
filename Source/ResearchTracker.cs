@@ -39,7 +39,6 @@ namespace CM_Semi_Random_Research
             return researchPaused && (pausedTypeKey == null || pausedTypeKey == typeKey);
         }
 
-        // The tracked project that is paused, or null.
         public ResearchProjectDef PausedProject
         {
             get
@@ -196,7 +195,6 @@ namespace CM_Semi_Random_Research
             RefreshTypeKeys();
         }
 
-        // Whether the anomaly categories were included when the keys were last built.
         private bool typeKeysTrackAnomaly;
 
         private bool AnomalyTypeKeysNeedRefresh()
@@ -553,7 +551,6 @@ namespace CM_Semi_Random_Research
                             activeProject = trackedFirst;
                         }
 
-                        // Keeps vanilla's current project and the tracked one in step.
                         if (!IsPaused(typeKey))
                         {
                             if (activeProject == null && trackedFirst != null && trackedFirst.CanStartNow)
@@ -611,7 +608,6 @@ namespace CM_Semi_Random_Research
         // When another tree owns the Research tab this mod's window never opens, so auto research is armed from the start.
         private bool AutoPickArmed => researchTabOpened || !ResearchTabWindowSwitcher.SemiRandomOwnsResearchTab;
 
-        // Auto research's pick, made when the research tab closes so the player always gets to choose first.
         public void AutoPickNow()
         {
             if (SemiRandomResearchMod.settings == null || !SemiRandomResearchMod.settings.autoPickNextResearch)
@@ -786,7 +782,6 @@ namespace CM_Semi_Random_Research
             if (refreshHandled)
                 additionalProjectsRefresh = false;
 
-            // The saved offer list matches what is published.
             currentAvailableProjects = result.Distinct().ToList();
             PublishOffers(result);
             return result;
@@ -1199,7 +1194,6 @@ namespace CM_Semi_Random_Research
                 {
                     notChosenProjects[rdef] = currentRerollState[typeKey];
                 }
-                // Each category counts its own rerolls.
                 notChosenProjects = notChosenProjects.Where(x => GetCategoryKey(x.Key) != typeKey || x.Value > currentRerollState[typeKey] - SemiRandomResearchMod.settings.reofferAfterAmountOfRerolls).ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
             }
         }
@@ -1234,8 +1228,7 @@ namespace CM_Semi_Random_Research
             }
         }
 
-        // Public entry points at the original mod's signatures. Nice Research Tab calls SetCurrentProject by reflection,
-        // bypassing ResearchManager.SetCurrentProject, so the selection gate is applied here too. Clearing is always allowed.
+        // Nice Research Tab calls SetCurrentProject by reflection, bypassing ResearchManager.SetCurrentProject, so the selection gate is applied here too.
         public void SetCurrentProject(ResearchProjectDef newCurrentProject, KnowledgeCategoryDef type)
         {
             // Commissions run in vanilla's slot without being tracked.
@@ -1264,7 +1257,6 @@ namespace CM_Semi_Random_Research
             }
         }
 
-        // True when any category has offers it can reroll.
         public bool CanReroll()
         {
             if (SemiRandomResearchMod.settings.allowManualReroll == ManualReroll.None)
@@ -1280,7 +1272,6 @@ namespace CM_Semi_Random_Research
             return false;
         }
 
-        // Rerolls every category.
         public void Reroll()
         {
             if (all_typeKeys == null) RefreshTypeKeys();
@@ -1337,8 +1328,7 @@ namespace CM_Semi_Random_Research
             }
         }
 
-        // A project the game finished silently: dropped from the current project and offers, without history or a reroll.
-        // The caller rebuilds the offers once with RefreshOffers.
+        // A project the game finished silently: dropped without history or a reroll; the caller then calls RefreshOffers.
         public void ConsiderProjectFinishedSilently(ResearchProjectDef def)
         {
             if (def.IsDummyResearch())

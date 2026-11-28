@@ -7,8 +7,7 @@ using Verse;
 
 namespace CM_Semi_Random_Research
 {
-    // Reads the cost level Research: Costs tags each project with (its ResearchLevelExtension), by type and field name so there
-    // is no reference to that mod, and draws it as pips. Inert without it: no project has a level. Lifetime: session.
+    // Reads Research: Costs' ResearchLevelExtension by type and field name, so there is no reference to that mod; inert without it. Lifetime: session.
     [StaticConstructorOnStartup]
     public static class ResearchLevels
     {
@@ -42,7 +41,6 @@ namespace CM_Semi_Random_Research
 
         public static float PipsWidth(int count) => count <= 0 ? 0f : count * PipSize + (count - 1) * PipGap;
 
-        // The project's level and its era's level count, when Research: Costs set it.
         public static bool TryGet(ResearchProjectDef project, out int level, out int levels)
         {
             level = levels = 0;
@@ -58,7 +56,6 @@ namespace CM_Semi_Random_Research
             return levels > 0;
         }
 
-        // Pips filled up to the level, with the era's other levels empty, vertically centered in the rect.
         public static void DrawPips(Rect rect, int level, int levels, Color color)
         {
             Color old = GUI.color;

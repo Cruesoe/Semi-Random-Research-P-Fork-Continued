@@ -8,8 +8,7 @@ using Verse.Sound;
 
 namespace CM_Semi_Random_Research
 {
-    // Swaps which window the Research main tab opens. No static constructor: the Mod constructor reaches in here
-    // before defs exist, and ResearchTabStartup makes the first Apply call.
+    // No static constructor: the Mod constructor reaches in here before defs exist; ResearchTabStartup makes the first Apply call.
     public static class ResearchTabWindowSwitcher
     {
         public const string PackageId = "ferny.noderesearch";
@@ -82,8 +81,7 @@ namespace CM_Semi_Random_Research
         public static bool UIRethemedInstalled =>
             IsInstalled(ref uiRethemedInstalledCached, UIRethemedPackageId);
 
-        // Research: Organized's Rethemed window while it is chosen in its settings, else null. Read each call, since its
-        // display mode can change during play.
+        // Research: Organized's Rethemed window while chosen in its settings, else null; read each call since its display mode can change.
         public static Type OrganizedRethemedWindowType
         {
             get
@@ -101,7 +99,6 @@ namespace CM_Semi_Random_Research
             }
         }
 
-        // The vanilla tree's window: Research: Organized's Rethemed window while it is in use.
         private static Type VanillaWindowType =>
             OrganizedRethemedWindowType ?? typeof(MainTabWindow_Research);
 
@@ -158,7 +155,6 @@ namespace CM_Semi_Random_Research
                     return YartWindowType;
                 case ResearchTabOwner.NiceResearchTab:
                     return NiceWindowType;
-                // Research: Organized opens whichever window its display mode chooses.
                 case ResearchTabOwner.Organized:
                 case ResearchTabOwner.Vanilla:
                     return VanillaWindowType;

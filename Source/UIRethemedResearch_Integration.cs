@@ -6,8 +6,7 @@ using Verse.Sound;
 
 namespace CM_Semi_Random_Research
 {
-    // Adds a "Semi Random" button to UI Rethemed - Research's window, which replaces the vanilla tree's drawing (and with it the
-    // info pane button). The click is taken in a prefix, before UI Rethemed's own prefix, so it cannot also drag the tree.
+    // The click is taken in a prefix, before UI Rethemed's own, so it cannot also drag the tree.
     [HarmonyPatch(typeof(MainTabWindow_Research), nameof(MainTabWindow_Research.DoWindowContents))]
     public static class UIRethemedResearch_Integration
     {

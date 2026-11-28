@@ -134,7 +134,7 @@ namespace CM_Semi_Random_Research
         private const float SectionTitleHeight = 30f;
         private const float SectionPad = 8f;
 
-        // Opens a titled section: a panel when themed, else a heading. Returns the area for its rows.
+        // A panel when themed, else a heading; returns the area for its rows.
         private static Rect SectionBegin(Rect rect, string title, string icon, float rowsHeight, GameFont headingFont)
         {
             ResearchSkin skin = ResearchSkin.Active;
@@ -151,7 +151,6 @@ namespace CM_Semi_Random_Research
             return new Rect(rect.x, heading.yMax + 6f, rect.width, rowsHeight);
         }
 
-        // The y below a section opened by SectionBegin, with the gap before the next one.
         private static float SectionEnd(Rect rowsRect) => rowsRect.yMax + (ResearchSkin.Active != null ? SectionPad + 10f : 10f);
 
         private static int CountUnfinished(List<ResearchProjectDef> projects)
@@ -429,7 +428,6 @@ namespace CM_Semi_Random_Research
 
             float yMin = rect.yMin;
 
-            // Tiles in as many columns as fit, each a large icon in a sunken well over its name.
             const int maxVisibleIcons = 20;
             const float minTileWidth = 100f;
             const float tileGap = 6f;
@@ -474,7 +472,6 @@ namespace CM_Semi_Random_Research
             return SectionEnd(area) - yMin;
         }
 
-        // One unlock: its icon in a sunken well above its name (two lines at most), the full name as a tooltip; a click opens its info card.
         private void DrawUnlockTile(Rect tile, Def def, Color accent)
         {
             const float iconSize = 42f;

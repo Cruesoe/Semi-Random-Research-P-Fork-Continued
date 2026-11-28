@@ -8,7 +8,7 @@ using Verse.Sound;
 
 namespace CM_Semi_Random_Research
 {
-    // Adds a "Semi Random" button to Nice Research Tab's window. The click is taken in a prefix so it cannot also drag the canvas.
+    // The click is taken in a prefix so it cannot also drag the canvas.
     [StaticConstructorOnStartup]
     public static class NiceResearchTab_Integration
     {
@@ -47,7 +47,6 @@ namespace CM_Semi_Random_Research
                 postfix: new HarmonyMethod(AccessTools.Method(typeof(NiceResearchTab_Integration), nameof(DoWindowContents_Postfix))));
         }
 
-        // Bottom right of the tree area, left of the Filter column.
         private static Rect SemiRandomButtonRect(Rect canvas)
         {
             return new Rect(
@@ -83,7 +82,6 @@ namespace CM_Semi_Random_Research
                 TooltipHandler.TipRegion(rect, "CM_Semi_Random_Research_ReturnToSemiRandom".Translate());
         }
 
-        // Dark panel with a faint green tint and outline, both brighter on hover, as Nice Research Tab's own buttons.
         private static void DrawButtonFace(Rect rect, bool mouseOver)
         {
             Widgets.DrawBoxSolid(rect, Color.Lerp(PanelColor, AccentColor, mouseOver ? 0.2f : 0.1f));

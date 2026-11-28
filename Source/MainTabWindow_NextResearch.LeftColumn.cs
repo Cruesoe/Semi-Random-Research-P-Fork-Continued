@@ -320,7 +320,6 @@ namespace CM_Semi_Random_Research
                 for (int i = 0; i < cachedActiveProjects.Count; i++)
                 {
                     ResearchProjectDef activeProj = cachedActiveProjects[i];
-                    // Only the standard project gets the expanded card with rates and graph.
                     bool isMainProject = ResearchTracker.GetCategoryKey(activeProj) == "Standard";
 
                     float baseHeight = 48f;
@@ -391,7 +390,6 @@ namespace CM_Semi_Random_Research
                 }
             }
 
-            // Anomaly, Gravship and other categories' offers.
             if ((anomalyOn && (hasAnomalyToShowBasic || hasAnomalyToShowAdvanced)) || hasGravshipToShow || hasOtherToShow)
             {
                 if (currentY > 0)
@@ -514,7 +512,6 @@ namespace CM_Semi_Random_Research
 
             bool showRerollButton = SemiRandomResearchMod.settings.allowManualReroll != ManualReroll.None;
             int buttonCount = showRerollButton ? 3 : 2;
-            // Two buttons share the row evenly: the same gap at each edge and between them.
             if (!showRerollButton)
                 buttonSpacing = Mathf.Max(buttonSpacing, (footerContainerRect.width - footerButtonWidth * 2) / 3);
             float totalButtonsWidth = (footerButtonWidth * buttonCount) + (buttonSpacing * (buttonCount - 1));
@@ -847,7 +844,6 @@ namespace CM_Semi_Random_Research
                 usedTextColor.a *= animProgress;
             }
 
-            // Research: Costs' level as pips at the right end of the title area.
             if (ResearchLevels.ShowLevels && ResearchLevels.TryGet(projectDef, out int level, out int levels))
             {
                 float pipsWidth = ResearchLevels.PipsWidth(levels);
@@ -865,7 +861,6 @@ namespace CM_Semi_Random_Research
 
             if (!nodeTag.NullOrEmpty())
             {
-                // Name above, Foundation/Emergence tag below, both in the small font.
                 Rect topTextRect = new Rect(nameRect.x, nameRect.y + 2f, nameRect.width, 22f);
                 Rect bottomTextRect = new Rect(nameRect.x, nameRect.y + 24f, nameRect.width, 22f);
 

@@ -36,7 +36,6 @@ namespace CM_Semi_Random_Research
             }
         }
 
-        // The defs Widgets.DefIcon gives an icon.
         private static bool VanillaDraws(Def def)
         {
             if (def is RecipeDef recipe)

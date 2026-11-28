@@ -330,7 +330,6 @@ namespace CM_Semi_Random_Research
                 currentY += headerHeight + 4f;
                 float listHeight = leftRect.height - totalFooterHeight - currentY;
                 float listWidth = leftRect.width;
-                // Projects set aside by a snoozed prerequisite follow under their own heading.
                 float blockedTop = snoozed.Count * (HistoryCardHeight + HistoryCardGap);
                 float viewHeight = blocked.Count > 0
                     ? blockedTop + BlockedHeaderHeight + blocked.Count * (HistoryCardHeight + HistoryCardGap) - HistoryCardGap

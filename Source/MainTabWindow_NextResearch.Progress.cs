@@ -52,8 +52,7 @@ namespace CM_Semi_Random_Research
                 .Max();
         }
 
-        // Projects whose cost counts toward the time estimates: standard research the difficulty allows, not hidden,
-        // and not set aside by a snooze. Shared by the timings panel and the progress bar tooltips.
+        // Standard research the difficulty allows, not hidden and not set aside by a snooze; shared by the timings panel and progress bar.
         internal static bool CountsTowardEstimates(ResearchProjectDef def)
         {
             return ResearchTracker.GetCategoryKey(def) == "Standard" && !def.IsDummyResearch() &&
@@ -67,8 +66,7 @@ namespace CM_Semi_Random_Research
         // Set when a snooze changes the estimates, which can happen while the game is paused.
         private bool techLevelStatsStale;
 
-        // Completed and total projects per tech level over the whole research database, with the spent and remaining
-        // cost of the projects that count toward the estimates.
+        // Per tech level over the whole database, with the spent and remaining cost of projects that count toward the estimates.
         private void RebuildTechLevelStats()
         {
             if (cachedTechLevelStats == null || cachedTechLevelStats.Length != TechLevelCount)
@@ -185,7 +183,6 @@ namespace CM_Semi_Random_Research
             Text.Font = previousFont;
         }
 
-        // Bounds-checked read, so an unexpected tech level cannot throw mid-draw.
         private bool TryGetTechLevelStats(TechLevel techLevel,
             out (int completed, int total, float remainingCost, float spentCost) stats)
         {
@@ -264,15 +261,14 @@ namespace CM_Semi_Random_Research
             bool nodeResearchActive = ResearchTabWindowSwitcher.NodeResearchInstalled;
             bool progressionCoreActive = ProgressionCoreActive;
             bool genesisActive = GenesisActive;
-            // Node Research (Emergence projects) and Genesis have no percentage threshold, so the marker sits at
-            // the end of the current era's segment instead of at Progression Core's percentage.
+            // Node Research and Genesis have no percentage threshold, so the marker sits at the end of the current era's segment.
             bool noPercentageThreshold = nodeResearchActive || genesisActive;
             float requiredProgress = noPercentageThreshold ? 1f : cachedRequiredProgress;
             bool showThresholdMarker = noPercentageThreshold || progressionCoreActive;
 
             // Labels alternate between two rows so neighbors do not overlap.
-            float topLabelY = rect.y - 49f;   // Further row - moved even further away
-            float bottomLabelY = rect.y - 27f; // Closer row - moved slightly further from bar
+            float topLabelY = rect.y - 49f;
+            float bottomLabelY = rect.y - 27f;
             float labelHeight = 16f;
 
             float actualBarHeight = 50f;
@@ -430,7 +426,6 @@ namespace CM_Semi_Random_Research
                         ? "CM_Semi_Random_Research_ReadyToAdvance".Translate()
                         : "CM_Semi_Random_Research_AdvanceTechLevel".Translate();
 
-                    // Sized to the label and clamped inside the bar.
                     Vector2 thresholdLabelSize = Text.CalcSize(thresholdLabel);
                     float thresholdLabelWidth = thresholdLabelSize.x + 4f;
                     Rect labelRect = new Rect(

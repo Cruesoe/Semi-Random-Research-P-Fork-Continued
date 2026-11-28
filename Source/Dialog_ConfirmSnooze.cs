@@ -6,7 +6,6 @@ using Verse;
 
 namespace CM_Semi_Random_Research
 {
-    // Vanilla confirmation size, listing the projects a snooze would also set aside; Enter confirms, Escape goes back.
     public class Dialog_ConfirmSnooze : Window
     {
         private const float DialogWidth = 640f;
@@ -36,7 +35,6 @@ namespace CM_Semi_Random_Research
             body = "CM_Semi_Random_Research_ConfirmSnooze".Translate();
             title = "CM_Semi_Random_Research_ConfirmSnoozeTitle".Translate(project.LabelCap);
             closeAction = () => Close();
-            // Projects arrive sorted by tech level; each new tech level starts after a wider gap.
             cardY = new float[blocked.Count];
             float next = 0f;
             for (int i = 0; i < blocked.Count; i++)
@@ -100,7 +98,6 @@ namespace CM_Semi_Random_Research
             DrawBody(new Rect(inRect.x, inRect.y + TitleHeight + 4f, inRect.width, inRect.height - TitleHeight - 4f), null);
         }
 
-        // The explanation, the cards and the two buttons, below the title.
         private void DrawBody(Rect inRect, ResearchSkin skin)
         {
             Text.Font = GameFont.Small;
@@ -140,7 +137,6 @@ namespace CM_Semi_Random_Research
             return Widgets.ButtonText(rect, label);
         }
 
-        // Colored like the research tab's cards, with the project's name.
         private static void DrawCard(Rect rect, ResearchProjectDef def)
         {
             Color color = MainTabWindow_NextResearch.GetCategoryColor(def);

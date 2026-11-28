@@ -75,8 +75,8 @@ namespace CM_Semi_Random_Research
 
         private Dictionary<ResearchProjectDef, float> animationProgress = new Dictionary<ResearchProjectDef, float>();
         private float lastRerollTime = -1f;
-        private const float ANIMATION_DURATION = 0.25f; // Quarter second per item
-        private const float ITEM_DELAY = 0.05f; // Very short delay between items
+        private const float ANIMATION_DURATION = 0.25f;
+        private const float ITEM_DELAY = 0.05f;
         private List<ResearchProjectDef> animationOrder = new List<ResearchProjectDef>();
 
         private ResearchProjectDef lastClickedCard;
@@ -206,8 +206,7 @@ namespace CM_Semi_Random_Research
             cachedFooterStartMode = canStart ? FooterStartMode.CanStart : FooterStartMode.Locked;
         }
 
-        // A project picked from outside (a hyperlink, the Entity Codex) is browsed like a related project, so it stays selected
-        // when it is not on offer, with a back button to the previous selection.
+        // A project picked from outside (a hyperlink, the Entity Codex) stays selected when not on offer, with a back button.
         internal void SelectFromExternal(ResearchProjectDef project)
         {
             if (project == null)
@@ -342,7 +341,6 @@ namespace CM_Semi_Random_Research
             CacheFirstUnlockable(selectedProject);
             try
             {
-                // What finishing it makes available, else everything it leads to (as the card icon does).
                 List<Def> tree = UnlocksNow.TreeList(selectedProject);
                 cachedSelectedUnlocks = UnlocksNow.Filter(selectedProject, tree);
                 if (cachedSelectedUnlocks.Count == 0)
@@ -371,7 +369,6 @@ namespace CM_Semi_Random_Research
             }
         }
 
-        // Sorts dependents by tech level, then label.
         private static readonly Comparison<ResearchProjectDef> DependentLabelComparison = (left, right) =>
         {
             int tech = ((int)left.techLevel).CompareTo((int)right.techLevel);
@@ -380,8 +377,7 @@ namespace CM_Semi_Random_Research
             return string.Compare(SafeLabel(left), SafeLabel(right), StringComparison.CurrentCultureIgnoreCase);
         };
 
-        // Reuses the shared map unless the def database has changed. Hidden projects are kept and skipped when shown,
-        // since the Entity Codex and the SoS2 uplink reveal them mid-game.
+        // Hidden projects are kept and skipped when shown, since the Entity Codex and the SoS2 uplink reveal them mid-game.
         private void RebuildDependentResearchCache()
         {
             List<ResearchProjectDef> allProjects = DefDatabase<ResearchProjectDef>.AllDefsListForReading;
@@ -453,11 +449,9 @@ namespace CM_Semi_Random_Research
             return null;
         }
 
-        // A dependent listed under "Required for": unfinished and not hidden.
         private static bool ShowsAsDependent(ResearchProjectDef dependent) =>
             dependent != null && !dependent.IsFinished && !Compatibility.IsHiddenResearch(dependent);
 
-        // The card's name, with its Research: Costs level when shown.
         private static string TooltipTitle(ResearchProjectDef project)
         {
             if (ResearchLevels.ShowLevels && ResearchLevels.TryGet(project, out int level, out int levels))
@@ -621,7 +615,6 @@ namespace CM_Semi_Random_Research
 
         public MainTabWindow_NextResearch()
         {
-            // Fully faded in until a reroll says otherwise.
             SetAllHeaderProgress(1f);
 
             this.def = MainButtonDefOf.Research;
@@ -800,8 +793,7 @@ namespace CM_Semi_Random_Research
             ApplyAdaptiveSize();
         }
 
-        // Grows or shrinks the window so the left column fits without a scroll bar, between the normal size and
-        // the space above the bottom button bar. Runs outside OnGUI so the new rect lands between frames.
+        // Runs outside OnGUI so the new rect lands between frames.
         private void ApplyAdaptiveSize()
         {
             // The window keeps the bottom edge it was placed at: above the vanilla bar, or above a taller bar from a UI mod.
@@ -833,7 +825,6 @@ namespace CM_Semi_Random_Research
                     outHeight = leftScrollOutHeight;
                 }
 
-                // No measurement yet (first frame, or just switched view).
                 if (outHeight <= 0f)
                     return;
                 targetHeight = Mathf.Clamp(windowRect.height + viewHeight - outHeight, baseHeight, maxHeight);
@@ -850,7 +841,6 @@ namespace CM_Semi_Random_Research
                 snoozedScrollPosition = Vector2.zero;
                 historyScrollPosition = Vector2.zero;
             }
-            // The resized list is measured again before the next resize.
             leftScrollOutHeight = 0f;
             snoozedOutHeight = 0f;
             historyOutHeight = 0f;
@@ -893,7 +883,6 @@ namespace CM_Semi_Random_Research
                 currentAvailableProjects.Add(source[i]);
         }
 
-        // The tech level headers all animate together.
         private void SetAllHeaderProgress(float progress)
         {
             for (int i = 0; i < techLevelHeaderProgress.Length; i++)
@@ -1010,7 +999,6 @@ namespace CM_Semi_Random_Research
             float leftWidth = canvas.width * 0.55f;
             float rightWidth = canvas.width * 0.45f;
 
-            // Same footer strip as the left column.
             float rightFooterPaddingTop = 12f;
             float footerButtonHeight = 40f;
             float iconSize = 28f;
@@ -1103,7 +1091,6 @@ namespace CM_Semi_Random_Research
             });
         }
 
-        // A section divider: the theme's when UI Rethemed is on, else a gray line at the given opacity.
         private static void DrawDivider(float x, float y, float width, float alpha)
         {
             ResearchSkin skin = ResearchSkin.Active;
@@ -1153,7 +1140,6 @@ namespace CM_Semi_Random_Research
                 GUI.color = old;
             }
 
-            // Cycles offers, history and (with snoozing on) the snoozed list.
             bool snoozing = ResearchSnoozeTracker.SnoozingEnabled;
             if (Clicked(rect))
             {
@@ -1202,7 +1188,7 @@ namespace CM_Semi_Random_Research
             }
         }
 
-        // Draws a switch with its label to the right; returns true when clicked and gives the label's right edge.
+        // Returns true when clicked; gives the label's right edge.
         private bool DrawFooterToggle(Rect toggleRect, bool on, string label, string tip, out float xMax)
         {
             Text.Font = GameFont.Small;
@@ -1333,7 +1319,6 @@ namespace CM_Semi_Random_Research
             showingSnoozed = false;
             selectionBeforeHistory = null;
 
-            // Auto research picks on close, so the player always gets to choose first.
             if (SemiRandomResearchMod.settings != null && SemiRandomResearchMod.settings.autoPickNextResearch)
                 (cachedTracker ?? SemiRandomResearchUtility.Tracker)?.AutoPickNow();
         }

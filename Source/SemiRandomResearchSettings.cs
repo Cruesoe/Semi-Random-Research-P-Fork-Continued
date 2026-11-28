@@ -102,8 +102,7 @@ namespace CM_Semi_Random_Research
 
         private static readonly Color SectionColor = new Color(0.62f, 0.72f, 0.80f);
 
-        // Choices from float menus and radio buttons, held until the next layout pass. Applying one mid-frame can
-        // show or hide rows between layout and repaint, and Unity then discards the pass along with the choice.
+        // Applying a choice mid-frame can change rows between layout and repaint, and Unity then discards the pass, so choices wait for the next layout.
         private ManualReroll? pendingManualReroll;
         private ProgressAddsChoice? pendingProgressAddsChoice;
         private ChoiceAmountSelection? pendingAmountSelection;
@@ -158,13 +157,11 @@ namespace CM_Semi_Random_Research
             ApplyPendingChoices(false);
             BuildSections();
 
-            // With UI Rethemed, the sections are Core's settings cards.
             ResearchSkin skin = ResearchSkin.Active;
             if (skin == null || !skin.SettingsPage(inRect, leftSections, rightSections))
             {
                 Listing_Standard listing = new Listing_Standard();
 
-                // Two columns, each half the window minus the gutter.
                 listing.ColumnWidth = (inRect.width - 34f) / 2f;
                 listing.Begin(inRect);
                 DrawColumn(listing, leftSections);
@@ -361,7 +358,6 @@ namespace CM_Semi_Random_Research
             listing.Label(title.Colorize(SectionColor));
         }
 
-        // A checkbox row: the UI Rethemed tick inside a settings card, else the listing's own. Disabled rows are greyed out and inert.
         private static void CheckRow(Listing_Standard listing, string label, ref bool value, string tip, bool enabled)
         {
             ResearchSkin skin = ResearchSkin.Active;
@@ -383,7 +379,6 @@ namespace CM_Semi_Random_Research
             listing.Gap(listing.verticalSpacing);
         }
 
-        // A settings button: the UI Rethemed face when the theme is on, else the game's.
         private static bool SettingsButton(Rect rect, string label, bool active)
         {
             ResearchSkin skin = ResearchSkin.Active;
@@ -392,8 +387,7 @@ namespace CM_Semi_Random_Research
             return Widgets.ButtonText(rect, label, active: active);
         }
 
-        // Checkbox labeled by <stem>_Label with <stem>_Description as its tooltip. With lockedTip it is greyed out and inert,
-        // and lockedTip names the requirement.
+        // Labeled by <stem>_Label with <stem>_Description as its tooltip; with lockedTip, greyed out and inert.
         private static void Checkbox(Listing_Standard listing, string keyStem, ref bool value, string lockedTip = null)
         {
             string label = ("CM_Semi_Random_Research_Setting_" + keyStem + "_Label").Translate();
@@ -401,8 +395,7 @@ namespace CM_Semi_Random_Research
             CheckRow(listing, label, ref value, tip, lockedTip == null);
         }
 
-        // Label with its value and tooltip, and -/+ buttons on the same row so the limits section fits the window's height.
-        // With lockedTip the row is greyed out and inert, and lockedTip names the requirement.
+        // -/+ buttons on the value's row so the limits section fits; with lockedTip, greyed out and inert.
         private static void IntSetting(Listing_Standard listing, string keyStem, ref int value, int min, string lockedTip = null)
         {
             string label = ("CM_Semi_Random_Research_Setting_" + keyStem + "_Label").Translate() + ": " + value.ToString();
@@ -526,8 +519,7 @@ namespace CM_Semi_Random_Research
             return true;
         }
 
-        // One-time: derives the tab owner from the old "Delegate UI to Node Research" checkbox and the
-        // "Prohibit normal project selection" rule, so the tab opens the same window after upgrading.
+        // One-time: derives the tab owner from the old "Delegate UI to Node Research" checkbox and the selection rule.
         // Checks package ids only: tree mods' assemblies may not be loaded yet in the Mod constructor.
         private bool MigrateResearchTabOwner()
         {

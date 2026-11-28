@@ -51,7 +51,6 @@ namespace CM_Semi_Random_Research
             return rpd?.defName != null && rpd.defName.StartsWith("RC_Commission_", StringComparison.Ordinal);
         }
 
-        // Whether a commission holds vanilla's standard project slot.
         public static bool CommissionIsCurrent(string typeKey)
         {
             return typeKey == "Standard" && IsCommissionProject(Find.ResearchManager?.GetProject());
