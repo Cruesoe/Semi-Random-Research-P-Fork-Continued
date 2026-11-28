@@ -22,9 +22,7 @@ namespace CM_Semi_Random_Research
         private static Rect ButtonRect(Rect leftOutRect) =>
             new Rect(leftOutRect.xMax - ButtonSize, leftOutRect.yMin, ButtonSize, ButtonSize);
 
-        // Claims the mouse-down before other mods' prefixes draw their own buttons in the same corner
-        // (Tech Advancing put a settings button there, so clicks opened its settings instead).
-        // A plain rect test, like a vanilla button: Mouse.IsOver also rejects clicks inside tree mods' scroll views.
+        // Claims the mouse-down before other mods' buttons in this corner; a plain rect test, since Mouse.IsOver rejects clicks inside tree mods' scroll views
         [HarmonyPrefix]
         [HarmonyPriority(Priority.First)]
         public static void Prefix(Rect leftOutRect)
@@ -37,8 +35,7 @@ namespace CM_Semi_Random_Research
             clickClaimed = true;
         }
 
-        // Drawn last so it sits on top of anything else in that corner.
-        // Also takes a normal button click, for when another mod used the mouse-down before the prefix ran.
+        // Drawn last, on top; also takes a normal click when another mod used the mouse-down first
         [HarmonyPostfix]
         public static void Postfix(Rect leftOutRect, MainTabWindow_Research __instance)
         {

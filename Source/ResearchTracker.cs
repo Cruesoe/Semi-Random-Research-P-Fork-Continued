@@ -236,8 +236,7 @@ namespace CM_Semi_Random_Research
             typeKeysTrackAnomaly = all_typeKeys.Contains("Basic") || all_typeKeys.Contains("Advanced");
         }
 
-        // Vanilla's GetProject(category) throws when the save's Anomaly project list is missing or holds a broken entry,
-        // which spammed errors every tick. Clean the list once per game and retry; if it still fails, treat the category as idle.
+        // GetProject(category) throws on a missing or broken Anomaly project list: repaired once per game and retried, else the category counts as idle
         private static ResearchManager anomalyProjectsRepairedFor;
 
         public static ResearchProjectDef GetActiveProject(KnowledgeCategoryDef category)
