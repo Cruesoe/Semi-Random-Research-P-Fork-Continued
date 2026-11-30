@@ -226,6 +226,7 @@ namespace CM_Semi_Random_Research
             AddTreeOption(treeOptions, PreferredResearchTree.NiceResearchTab);
             AddTreeOption(treeOptions, PreferredResearchTree.Organized);
             AddTreeOption(treeOptions, PreferredResearchTree.UIRethemed);
+            AddTreeOption(treeOptions, PreferredResearchTree.ResearchPowl);
 
             if (anyTree && !ResearchTabWindowSwitcher.IsTreeAvailable(preferredResearchTree))
                 preferredResearchTree = ResearchTabWindowSwitcher.GetEffectivePreferredTree();
@@ -466,6 +467,8 @@ namespace CM_Semi_Random_Research
                 return "CM_Semi_Random_Research_Tree_Organized".Translate();
             if (preferred == PreferredResearchTree.UIRethemed)
                 return "CM_Semi_Random_Research_Tree_UIRethemed".Translate();
+            if (preferred == PreferredResearchTree.ResearchPowl)
+                return "CM_Semi_Random_Research_Tree_ResearchPowl".Translate();
             return "CM_Semi_Random_Research_Tree_NodeResearch".Translate();
         }
 

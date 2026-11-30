@@ -21,11 +21,14 @@ namespace CM_Semi_Random_Research
         public const string OrganizedPackageId = "cruesoe.research.organized";
         public const string OrganizedDisplayModeTypeName = "ResearchOrganized.DisplayMode";
         public const string UIRethemedPackageId = "LazyFridayStudio.UIRethemed.Research";
+        public const string ResearchPowlPackageId = "Owlchemist.ResearchPowl";
+        public const string ResearchPowlWindowTypeName = "ResearchPowl.MainTabWindow_ResearchTree";
 
         private static Func<Type> organizedRethemedWindow;
         private static Type cachedNodeResearchWindowType;
         private static Type cachedYartWindowType;
         private static Type cachedNiceWindowType;
+        private static Type cachedResearchPowlWindowType;
 
         private static readonly FieldInfo TabWindowIntField =
             AccessTools.Field(typeof(MainButtonDef), "tabWindowInt");
@@ -43,6 +46,7 @@ namespace CM_Semi_Random_Research
         private static bool? niceResearchTabInstalledCached;
         private static bool? organizedInstalledCached;
         private static bool? uiRethemedInstalledCached;
+        private static bool? researchPowlInstalledCached;
 
         private static bool IsInstalled(ref bool? cache, string packageId)
         {
@@ -81,6 +85,13 @@ namespace CM_Semi_Random_Research
         public static bool UIRethemedInstalled =>
             IsInstalled(ref uiRethemedInstalledCached, UIRethemedPackageId);
 
+        public static Type ResearchPowlWindowType =>
+            cachedResearchPowlWindowType
+            ?? (cachedResearchPowlWindowType = AccessTools.TypeByName(ResearchPowlWindowTypeName));
+
+        public static bool ResearchPowlInstalled =>
+            IsInstalled(ref researchPowlInstalledCached, ResearchPowlPackageId);
+
         // Research: Organized's Rethemed window while chosen in its settings, else null; read each call since its display mode can change.
         public static Type OrganizedRethemedWindowType
         {
@@ -103,7 +114,7 @@ namespace CM_Semi_Random_Research
             OrganizedRethemedWindowType ?? typeof(MainTabWindow_Research);
 
         public static bool AnyTreeInstalled =>
-            NodeResearchInstalled || YartInstalled || SleekInstalled || NiceResearchTabInstalled || OrganizedInstalled || UIRethemedInstalled;
+            NodeResearchInstalled || YartInstalled || SleekInstalled || NiceResearchTabInstalled || OrganizedInstalled || UIRethemedInstalled || ResearchPowlInstalled;
 
         // The tab owner records the window last switched to, so the Research button reopens it next session.
         public static bool IsTabOwnerAvailable(ResearchTabOwner owner)
@@ -127,6 +138,8 @@ namespace CM_Semi_Random_Research
                     return IsTreeAvailable(PreferredResearchTree.Organized);
                 case ResearchTabOwner.UIRethemed:
                     return IsTreeAvailable(PreferredResearchTree.UIRethemed);
+                case ResearchTabOwner.ResearchPowl:
+                    return IsTreeAvailable(PreferredResearchTree.ResearchPowl);
                 default:
                     return false;
             }
@@ -155,6 +168,8 @@ namespace CM_Semi_Random_Research
                     return YartWindowType;
                 case ResearchTabOwner.NiceResearchTab:
                     return NiceWindowType;
+                case ResearchTabOwner.ResearchPowl:
+                    return ResearchPowlWindowType;
                 case ResearchTabOwner.Organized:
                 case ResearchTabOwner.Vanilla:
                     return VanillaWindowType;
@@ -332,6 +347,16 @@ namespace CM_Semi_Random_Research
             SoundDefOf.TabOpen.PlayOneShotOnCamera();
         }
 
+        public static void SwitchToResearchPowl(Window windowToClose)
+        {
+            if (!ResearchPowlInstalled || ResearchPowlWindowType == null)
+                return;
+
+            ShowHandoverMessage("CM_Semi_Random_Research_Handover_ResearchPowl_Restricted", "CM_Semi_Random_Research_Handover_ResearchPowl");
+            OpenResearchWindow(ResearchPowlWindowType, windowToClose, ResearchTabOwner.ResearchPowl);
+            SoundDefOf.TabOpen.PlayOneShotOnCamera();
+        }
+
         public static bool IsTreeAvailable(PreferredResearchTree tree)
         {
             switch (tree)
@@ -348,12 +373,14 @@ namespace CM_Semi_Random_Research
                     return OrganizedInstalled;
                 case PreferredResearchTree.UIRethemed:
                     return UIRethemedInstalled;
+                case PreferredResearchTree.ResearchPowl:
+                    return ResearchPowlInstalled && ResearchPowlWindowType != null;
                 default:
                     return false;
             }
         }
 
-        // Fallback order: Node Research, YART, Sleek, Nice Research Tab, Research: Organized, UI Rethemed - Research, then vanilla.
+        // Fallback order: Node Research, YART, Sleek, Nice Research Tab, Research: Organized, UI Rethemed - Research, ResearchPowl, then vanilla.
         public static PreferredResearchTree GetEffectivePreferredTree()
         {
             PreferredResearchTree preferred = SemiRandomResearchMod.settings != null
@@ -375,6 +402,8 @@ namespace CM_Semi_Random_Research
                 return PreferredResearchTree.Organized;
             if (IsTreeAvailable(PreferredResearchTree.UIRethemed))
                 return PreferredResearchTree.UIRethemed;
+            if (IsTreeAvailable(PreferredResearchTree.ResearchPowl))
+                return PreferredResearchTree.ResearchPowl;
 
             return PreferredResearchTree.NodeResearch;
         }
@@ -403,6 +432,9 @@ namespace CM_Semi_Random_Research
                         return;
                     case PreferredResearchTree.UIRethemed:
                         SwitchToUIRethemed(windowToClose);
+                        return;
+                    case PreferredResearchTree.ResearchPowl:
+                        SwitchToResearchPowl(windowToClose);
                         return;
                 }
             }
