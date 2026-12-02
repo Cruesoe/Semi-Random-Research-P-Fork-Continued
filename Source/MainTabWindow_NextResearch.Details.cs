@@ -63,7 +63,7 @@ namespace CM_Semi_Random_Research
                     float costMultiplier = selectedProject.CostFactor(Faction.OfPlayer.def.techLevel);
                     Rect techLevelMultilplierDescriptionRect = new Rect(0f, currentY, viewRect.width, 0f);
                     string text = "TechLevelTooLow".Translate(Faction.OfPlayer.def.techLevel.ToStringHuman(), selectedProject.techLevel.ToStringHuman(), (1f / costMultiplier).ToStringPercent());
-                    if (costMultiplier != 1f)
+                    if (costMultiplier != 1f && !ResearchLevels.HidesCosts)
                     {
                         text += " " + "ResearchCostComparison".Translate(selectedProject.baseCost.ToString("F0"), selectedProject.CostApparent.ToString("F0"));
                     }

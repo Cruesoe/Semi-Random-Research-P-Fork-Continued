@@ -454,8 +454,6 @@ namespace CM_Semi_Random_Research
 
         private static string TooltipTitle(ResearchProjectDef project)
         {
-            if (ResearchLevels.ShowLevels && ResearchLevels.TryGet(project, out int level, out int levels))
-                return SafeLabel(project) + "\n" + "CM_Semi_Random_Research_LevelTip".Translate(level, levels);
             return SafeLabel(project);
         }
 

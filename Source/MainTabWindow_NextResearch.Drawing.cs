@@ -207,12 +207,15 @@ namespace CM_Semi_Random_Research
             if (duration == null)
             {
                 GUI.color = costColor;
-                Widgets.Label(costRect, costText);
+                if (!ResearchLevels.Draw(costRect, project))
+                    Widgets.Label(costRect, costText);
             }
             else
             {
                 GUI.color = costColor;
-                Widgets.Label(new Rect(costRect.x, costRect.y + 2f, costRect.width, 22f), costText);
+                Rect top = new Rect(costRect.x, costRect.y + 2f, costRect.width, 22f);
+                if (!ResearchLevels.Draw(top, project))
+                    Widgets.Label(top, costText);
                 GUI.color = new Color(0.62f, 0.62f, 0.62f, costColor.a);
                 Widgets.Label(new Rect(costRect.x, costRect.y + 24f, costRect.width, 22f), duration);
             }
@@ -228,7 +231,7 @@ namespace CM_Semi_Random_Research
                 if (project == null)
                     continue;
 
-                width = Mathf.Max(width, Text.CalcSize(GetProjectCostText(project)).x + 12f);
+                width = Mathf.Max(width, (ResearchLevels.HidesCost(project) ? ResearchLevels.Width : Text.CalcSize(GetProjectCostText(project)).x) + 12f);
                 string duration = GetProjectDurationText(project);
                 if (duration != null)
                     width = Mathf.Max(width, Text.CalcSize(duration).x + 12f);

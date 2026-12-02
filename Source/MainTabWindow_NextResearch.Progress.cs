@@ -456,14 +456,22 @@ namespace CM_Semi_Random_Research
                 return string.Empty;
 
             float progress = (float)stats.completed / stats.total;
-            string tooltip = "CM_Semi_Random_Research_EraProgressTooltip".Translate(
-                techLevel.ToStringHuman().CapitalizeFirst(),
-                stats.completed,
-                stats.total,
-                (progress * 100f).ToString("F0"),
-                stats.spentCost.ToString("N0"),
-                (stats.spentCost + stats.remainingCost).ToString("N0"),
-                FormatRemainingEta(stats.remainingCost));
+            // Research: Levels hides research points
+            string tooltip = ResearchLevels.HidesCosts
+                ? "CM_Semi_Random_Research_EraProgressTooltipNoPoints".Translate(
+                    techLevel.ToStringHuman().CapitalizeFirst(),
+                    stats.completed,
+                    stats.total,
+                    (progress * 100f).ToString("F0"),
+                    FormatRemainingEta(stats.remainingCost))
+                : "CM_Semi_Random_Research_EraProgressTooltip".Translate(
+                    techLevel.ToStringHuman().CapitalizeFirst(),
+                    stats.completed,
+                    stats.total,
+                    (progress * 100f).ToString("F0"),
+                    stats.spentCost.ToString("N0"),
+                    (stats.spentCost + stats.remainingCost).ToString("N0"),
+                    FormatRemainingEta(stats.remainingCost));
 
             if (techLevel == Faction.OfPlayer.def.techLevel && ResearchTabWindowSwitcher.NodeResearchInstalled)
             {
