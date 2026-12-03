@@ -9,7 +9,7 @@ Make research progression less predictable without giving up meaningful choices.
 - Restrict offers by tech level and balance them by research cost.
 - Track progress with completion history, research-rate graphs, and time estimates.
 - Works alongside popular research-tree and tech-progression mods.
-- With Research: Levels, each offer shows its level symbols in place of its cost.
+- With Research: Unified, each offer shows its level symbols in place of its cost.
 
 Not compatible with Research: Auto or Research Queue.
 

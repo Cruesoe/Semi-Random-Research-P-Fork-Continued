@@ -456,7 +456,7 @@ namespace CM_Semi_Random_Research
                 return string.Empty;
 
             float progress = (float)stats.completed / stats.total;
-            // Research: Levels hides research points
+            // Research: Unified hides research points
             string tooltip = ResearchLevels.HidesCosts
                 ? "CM_Semi_Random_Research_EraProgressTooltipNoPoints".Translate(
                     techLevel.ToStringHuman().CapitalizeFirst(),

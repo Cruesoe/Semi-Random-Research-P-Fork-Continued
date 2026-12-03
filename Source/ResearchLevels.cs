@@ -5,11 +5,11 @@ using Verse;
 
 namespace CM_Semi_Random_Research
 {
-    // Draws Research: Levels' symbols in place of a project's cost by calling its LevelStars by name, so there is no reference to that mod; inert without it. Lifetime: session.
+    // Draws Research: Unified's symbols in place of a project's cost by calling its LevelStars by name, so there is no reference to that mod; inert without it. Lifetime: session.
     public static class ResearchLevels
     {
-        private const string PackageId = "cruesoe.research.levels";
-        private const string LevelStarsTypeName = "ResearchLevels.LevelStars";
+        private const string PackageId = "cruesoe.research.unified";
+        private const string LevelStarsTypeName = "ResearchUnified.LevelStars";
         public const float SymbolSize = 13f;
 
         private delegate bool TryGetLevelFn(ResearchProjectDef project, out int level);
@@ -28,7 +28,7 @@ namespace CM_Semi_Random_Research
             }
         }
 
-        // Research: Levels shows costs as numbers in dev mode, for testing
+        // Research: Unified shows costs as numbers in dev mode, for testing
         public static bool HidesCosts => Available && !Prefs.DevMode;
 
         public static bool HidesCost(ResearchProjectDef project) => project != null && HidesCosts && tryGetLevel(project, out _);
@@ -51,7 +51,7 @@ namespace CM_Semi_Random_Research
             Func<float, float> width = Bind<Func<float, float>>(type, "WidthFor");
             if (get == null || drawer == null || width == null)
             {
-                Log.Warning("[Semi Random Research] Research: Levels' symbols couldn't be found; costs show as numbers.");
+                Log.Warning("[Semi Random Research] Research: Unified's symbols couldn't be found; costs show as numbers.");
                 return;
             }
             tryGetLevel = get;
