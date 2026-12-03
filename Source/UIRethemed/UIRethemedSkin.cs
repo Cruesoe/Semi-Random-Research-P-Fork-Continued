@@ -8,8 +8,7 @@ using Verse;
 
 namespace SemiRandomResearchUIRethemed
 {
-    // Semi Random Research drawn with UI Rethemed - Core. Every Core call sits in its own non-inlined method inside
-    // try/catch, so a Core API change fails at JIT time into ResearchSkin.Fail and the mod's own look.
+    // Every Core call sits in its own non-inlined method inside try/catch, so a Core API change fails into ResearchSkin.Fail.
     public sealed class UIRethemedSkin : ResearchSkin
     {
         private const string PackageId = "cruesoe.semirandompfork.continued";
@@ -384,7 +383,6 @@ namespace SemiRandomResearchUIRethemed
             catch (Exception e) { return Caught(e); }
         }
 
-        // The title bar's face: its fill with the drifting pattern in the title accent, fading across the whole track.
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void BarTrackCore(Rect rect)
         {

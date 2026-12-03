@@ -50,6 +50,18 @@ namespace CM_Semi_Random_Research
 
         private bool loggedSettings = false;
 
+        // Saved as text so the retired Organized2 value (Research: Organized 2's window) loads as Organized.
+        private static void LookTreeEnum<T>(ref T value, string label, T defaultValue) where T : struct
+        {
+            string text = value.ToString();
+            Scribe_Values.Look(ref text, label, defaultValue.ToString());
+            if (Scribe.mode != LoadSaveMode.LoadingVars)
+                return;
+            if (text == "Organized2")
+                text = "Organized";
+            value = System.Enum.TryParse(text, out T parsed) ? parsed : defaultValue;
+        }
+
         public override void ExposeData()
         {
             base.ExposeData();
@@ -73,9 +85,9 @@ namespace CM_Semi_Random_Research
             Scribe_Values.Look(ref autoOpenOnCompletion, "autoOpenOnCompletion", true);
             Scribe_Values.Look(ref autoPickNextResearch, "autoPickNextResearch", false);
             Scribe_Values.Look(ref allowSnoozing, "allowSnoozing", true);
-            Scribe_Values.Look(ref researchTabOwner, "researchTabOwner", ResearchTabOwner.SemiRandom);
+            LookTreeEnum(ref researchTabOwner, "researchTabOwner", ResearchTabOwner.SemiRandom);
             Scribe_Values.Look(ref legacyUsingNodeResearch, "usingNodeResearch", false);
-            Scribe_Values.Look(ref preferredResearchTree, "preferredResearchTree", PreferredResearchTree.NodeResearch);
+            LookTreeEnum(ref preferredResearchTree, "preferredResearchTree", PreferredResearchTree.NodeResearch);
             Scribe_Values.Look(ref settingsVersion, "settingsVersion", 0);
             Scribe_Values.Look(ref suppressHandoverMessages, "suppressHandoverMessages", false);
             Scribe_Values.Look(ref colorAndGroupByTechLevel, "colorAndGroupByTechLevel", true);
@@ -88,8 +100,7 @@ namespace CM_Semi_Random_Research
 
         private static readonly Color SectionColor = new Color(0.62f, 0.72f, 0.80f);
 
-        // Choices from float menus and radio buttons, held until the next layout pass. Applying one mid-frame can
-        // show or hide rows between layout and repaint, and Unity then discards the pass along with the choice.
+        // Applying a choice mid-frame can change rows between layout and repaint, and Unity then discards the pass, so choices wait for the next layout.
         private ManualReroll? pendingManualReroll;
         private ProgressAddsChoice? pendingProgressAddsChoice;
         private ChoiceAmountSelection? pendingAmountSelection;
@@ -144,13 +155,11 @@ namespace CM_Semi_Random_Research
             ApplyPendingChoices(false);
             BuildSections();
 
-            // With UI Rethemed, the sections are Core's settings cards.
             ResearchSkin skin = ResearchSkin.Active;
             if (skin == null || !skin.SettingsPage(inRect, leftSections, rightSections))
             {
                 Listing_Standard listing = new Listing_Standard();
 
-                // Two columns, each half the window minus the gutter.
                 listing.ColumnWidth = (inRect.width - 34f) / 2f;
                 listing.Begin(inRect);
                 DrawColumn(listing, leftSections);
@@ -211,9 +220,9 @@ namespace CM_Semi_Random_Research
             AddTreeOption(treeOptions, PreferredResearchTree.YART);
             AddTreeOption(treeOptions, PreferredResearchTree.Sleek);
             AddTreeOption(treeOptions, PreferredResearchTree.NiceResearchTab);
-            AddTreeOption(treeOptions, PreferredResearchTree.Organized2);
             AddTreeOption(treeOptions, PreferredResearchTree.Organized);
             AddTreeOption(treeOptions, PreferredResearchTree.UIRethemed);
+            AddTreeOption(treeOptions, PreferredResearchTree.ResearchPowl);
 
             if (anyTree && !ResearchTabWindowSwitcher.IsTreeAvailable(preferredResearchTree))
                 preferredResearchTree = ResearchTabWindowSwitcher.GetEffectivePreferredTree();
@@ -346,7 +355,6 @@ namespace CM_Semi_Random_Research
             listing.Label(title.Colorize(SectionColor));
         }
 
-        // A checkbox row: the UI Rethemed tick inside a settings card, else the listing's own. Disabled rows are greyed out and inert.
         private static void CheckRow(Listing_Standard listing, string label, ref bool value, string tip, bool enabled)
         {
             ResearchSkin skin = ResearchSkin.Active;
@@ -368,7 +376,6 @@ namespace CM_Semi_Random_Research
             listing.Gap(listing.verticalSpacing);
         }
 
-        // A settings button: the UI Rethemed face when the theme is on, else the game's.
         private static bool SettingsButton(Rect rect, string label, bool active)
         {
             ResearchSkin skin = ResearchSkin.Active;
@@ -377,8 +384,7 @@ namespace CM_Semi_Random_Research
             return Widgets.ButtonText(rect, label, active: active);
         }
 
-        // Checkbox labeled by <stem>_Label with <stem>_Description as its tooltip. With lockedTip it is greyed out and inert,
-        // and lockedTip names the requirement.
+        // Labeled by <stem>_Label with <stem>_Description as its tooltip; with lockedTip, greyed out and inert.
         private static void Checkbox(Listing_Standard listing, string keyStem, ref bool value, string lockedTip = null)
         {
             string label = ("CM_Semi_Random_Research_Setting_" + keyStem + "_Label").Translate();
@@ -386,8 +392,7 @@ namespace CM_Semi_Random_Research
             CheckRow(listing, label, ref value, tip, lockedTip == null);
         }
 
-        // Label with its value and tooltip, and -/+ buttons on the same row so the limits section fits the window's height.
-        // With lockedTip the row is greyed out and inert, and lockedTip names the requirement.
+        // -/+ buttons on the value's row so the limits section fits; with lockedTip, greyed out and inert.
         private static void IntSetting(Listing_Standard listing, string keyStem, ref int value, int min, string lockedTip = null)
         {
             string label = ("CM_Semi_Random_Research_Setting_" + keyStem + "_Label").Translate() + ": " + value.ToString();
@@ -456,10 +461,10 @@ namespace CM_Semi_Random_Research
                 return "CM_Semi_Random_Research_Tree_Nice".Translate();
             if (preferred == PreferredResearchTree.Organized)
                 return "CM_Semi_Random_Research_Tree_Organized".Translate();
-            if (preferred == PreferredResearchTree.Organized2)
-                return "CM_Semi_Random_Research_Tree_Organized2".Translate();
             if (preferred == PreferredResearchTree.UIRethemed)
                 return "CM_Semi_Random_Research_Tree_UIRethemed".Translate();
+            if (preferred == PreferredResearchTree.ResearchPowl)
+                return "CM_Semi_Random_Research_Tree_ResearchPowl".Translate();
             return "CM_Semi_Random_Research_Tree_NodeResearch".Translate();
         }
 
@@ -513,8 +518,7 @@ namespace CM_Semi_Random_Research
             return true;
         }
 
-        // One-time: derives the tab owner from the old "Delegate UI to Node Research" checkbox and the
-        // "Prohibit normal project selection" rule, so the tab opens the same window after upgrading.
+        // One-time: derives the tab owner from the old "Delegate UI to Node Research" checkbox and the selection rule.
         // Checks package ids only: tree mods' assemblies may not be loaded yet in the Mod constructor.
         private bool MigrateResearchTabOwner()
         {

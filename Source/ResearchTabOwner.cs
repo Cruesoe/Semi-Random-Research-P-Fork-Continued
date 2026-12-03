@@ -11,6 +11,6 @@ namespace CM_Semi_Random_Research
         NiceResearchTab,
         Organized,
         UIRethemed,
-        Organized2
+        ResearchPowl
     }
 }

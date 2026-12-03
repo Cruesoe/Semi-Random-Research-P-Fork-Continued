@@ -3,7 +3,6 @@ using Verse;
 
 namespace CM_Semi_Random_Research
 {
-    // Controls shared by the research window and the buttons added to other research trees.
     internal static class ResearchWidgets
     {
         // MouseDown hit-test only. Widgets.Button* change control IDs when Layout and Repaint draw different counts.
@@ -27,7 +26,7 @@ namespace CM_Semi_Random_Research
             return true;
         }
 
-        // Filled, bordered button face with a centered label. Click handling is left to the caller.
+        // Click handling is left to the caller.
         public static void DrawColoredButton(Rect rect, string label, Color fill)
         {
             bool mouseOver = Mouse.IsOver(rect);
@@ -62,7 +61,6 @@ namespace CM_Semi_Random_Research
             return Clicked(rect);
         }
 
-        // The research window's own buttons: the UI Rethemed face in the given tone when the theme is on.
         public static bool ColoredButton(Rect rect, string label, Color fill, SkinTone tone)
         {
             ResearchSkin skin = ResearchSkin.Active;

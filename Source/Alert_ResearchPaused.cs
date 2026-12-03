@@ -28,7 +28,6 @@ namespace CM_Semi_Random_Research
                 : "CM_Semi_Random_Research_ResearchPausedAlertDesc".Translate();
         }
 
-        // Opens the paused project's tab and selects it.
         protected override void OnClick()
         {
             ResearchProjectDef paused = SemiRandomResearchUtility.Tracker?.PausedProject;

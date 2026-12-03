@@ -17,8 +17,7 @@ namespace CM_Semi_Random_Research
             BindSleekSelectionGate();
         }
 
-        // Must run from the Mod constructor (before StaticConstructorOnStartup) so Sleek's
-        // Evaluate() does not stand down when we own the Research tab window class.
+        // Must run from the Mod constructor so Sleek's Evaluate() does not stand down when we own the Research tab window class.
         public static void TryHookSleekStandDown()
         {
             if (hookedStandDown)
@@ -77,8 +76,7 @@ namespace CM_Semi_Random_Research
             sleekDisabledSetter?.Invoke(null, new object[] { false });
         }
 
-        // Sleek only auto-binds the original Semi Random package IDs. Point its start-button
-        // gate at this continuation so Prohibit normal selection still applies.
+        // Sleek only auto-binds the original Semi Random package IDs, so its start-button gate is pointed at this continuation.
         private static void BindSleekSelectionGate()
         {
             Type compat = AccessTools.TypeByName("SleekResearchTab.SemiRandomResearchCompat");

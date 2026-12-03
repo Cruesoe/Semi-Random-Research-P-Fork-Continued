@@ -13,7 +13,6 @@ namespace CM_Semi_Random_Research
         private static readonly string[] TechLevelColorKeys =
             { null, "Animal", "Neolithic", "Medieval", "Industrial", "Spacer", "Ultra", "Archotech" };
 
-        // The player's UI Rethemed color for key while the theme is on, else fallback.
         private static Color ThemedColor(string key, Color fallback)
         {
             ResearchSkin skin = ResearchSkin.Active;
@@ -34,25 +33,24 @@ namespace CM_Semi_Random_Research
             switch (techLevel)
             {
                 case TechLevel.Animal:
-                    return new Color(0.5f, 0.4f, 0.2f); // Warmer brown
+                    return new Color(0.5f, 0.4f, 0.2f);
                 case TechLevel.Neolithic:
-                    return new Color(0.6f, 0.35f, 0.35f); // Richer dark red
+                    return new Color(0.6f, 0.35f, 0.35f);
                 case TechLevel.Medieval:
-                    return new Color(0.6f, 0.6f, 0.3f); // Warmer yellow
+                    return new Color(0.6f, 0.6f, 0.3f);
                 case TechLevel.Industrial:
-                    return new Color(0.4f, 0.6f, 0.3f); // Brighter green-yellow
+                    return new Color(0.4f, 0.6f, 0.3f);
                 case TechLevel.Spacer:
-                    return new Color(0.3f, 0.5f, 0.6f); // Richer blue-green
+                    return new Color(0.3f, 0.5f, 0.6f);
                 case TechLevel.Ultra:
-                    return new Color(0.45f, 0.35f, 0.6f); // Deeper purple-blue
+                    return new Color(0.45f, 0.35f, 0.6f);
                 case TechLevel.Archotech:
-                    return new Color(0.6f, 0.35f, 0.6f); // Richer pink
+                    return new Color(0.6f, 0.35f, 0.6f);
                 default:
                     return TexUI.AvailResearchColor;
             }
         }
 
-        // Colors for the Anomaly and Gravship pseudo-categories, shared by headers and cards.
         private static readonly Color OwnAnomalyBasicColor = new Color(0.65f, 0.35f, 0.5f);
         private static readonly Color OwnAnomalyAdvancedColor = new Color(0.45f, 0.35f, 0.5f);
         private static readonly Color OwnGravshipColor = new Color(0.2f, 0.6f, 0.8f);
@@ -61,7 +59,6 @@ namespace CM_Semi_Random_Research
         private static Color AnomalyAdvancedColor => ThemedColor("AnomalyAdvanced", OwnAnomalyAdvancedColor);
         private static Color GravshipColor => ThemedColor("Gravship", OwnGravshipColor);
 
-        // A project's card color: the Anomaly/Gravship color, else its tech level color (or neutral with grouping off).
         internal static Color GetCategoryColor(ResearchProjectDef projectDef)
         {
             if (projectDef.knowledgeCategory != null && projectDef.knowledgeCategory == KnowledgeCategoryDefOf.Basic)
@@ -109,7 +106,6 @@ namespace CM_Semi_Random_Research
 
         private static readonly Color NodeTechTagColor = new Color(0.95f, 0.75f, 0.25f);
 
-        // Node Research's Foundation/Emergence tag, shown on both offer and active cards.
         private string GetNodeTechTag(ResearchProjectDef projectDef)
         {
             if (projectDef == null)
@@ -202,7 +198,6 @@ namespace CM_Semi_Random_Research
             return text;
         }
 
-        // Cost, with the project's own time below it once a research speed has been measured.
         private void DrawCostColumn(Rect costRect, ResearchProjectDef project, string costText, Color costColor)
         {
             bool wordWrap = Text.WordWrap;
@@ -212,12 +207,15 @@ namespace CM_Semi_Random_Research
             if (duration == null)
             {
                 GUI.color = costColor;
-                Widgets.Label(costRect, costText);
+                if (!ResearchLevels.Draw(costRect, project))
+                    Widgets.Label(costRect, costText);
             }
             else
             {
                 GUI.color = costColor;
-                Widgets.Label(new Rect(costRect.x, costRect.y + 2f, costRect.width, 22f), costText);
+                Rect top = new Rect(costRect.x, costRect.y + 2f, costRect.width, 22f);
+                if (!ResearchLevels.Draw(top, project))
+                    Widgets.Label(top, costText);
                 GUI.color = new Color(0.62f, 0.62f, 0.62f, costColor.a);
                 Widgets.Label(new Rect(costRect.x, costRect.y + 24f, costRect.width, 22f), duration);
             }
@@ -233,7 +231,7 @@ namespace CM_Semi_Random_Research
                 if (project == null)
                     continue;
 
-                width = Mathf.Max(width, Text.CalcSize(GetProjectCostText(project)).x + 12f);
+                width = Mathf.Max(width, (ResearchLevels.HidesCost(project) ? ResearchLevels.Width : Text.CalcSize(GetProjectCostText(project)).x) + 12f);
                 string duration = GetProjectDurationText(project);
                 if (duration != null)
                     width = Mathf.Max(width, Text.CalcSize(duration).x + 12f);
