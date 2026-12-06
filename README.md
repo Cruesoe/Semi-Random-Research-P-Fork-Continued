@@ -14,3 +14,7 @@ Make research progression less predictable without giving up meaningful choices.
 Not compatible with Research: Auto or Research Queue.
 
 Continued from the original mod by Captain Muscles and the P-Fork by Arodoid.
+
+## Discord
+
+Questions, bug reports and suggestions are welcome on [Discord](https://discord.gg/3Sfwq5C7np).
