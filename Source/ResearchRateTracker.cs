@@ -49,7 +49,6 @@ namespace CM_Semi_Random_Research
             }
         }
 
-        // Scratch buffers reused between samples.
         private readonly List<ResearchProjectDef> activeProjectsBuffer = new List<ResearchProjectDef>();
         private readonly HashSet<string> activeDefNamesBuffer = new HashSet<string>();
         private readonly List<string> trackedDefNamesBuffer = new List<string>();
@@ -59,8 +58,7 @@ namespace CM_Semi_Random_Research
         // Keyed by ResearchTracker category key (Standard, Gravship, Anomaly categories).
         private Dictionary<string, List<float>> categoryRateSamples = new Dictionary<string, List<float>>();
 
-        // Average research points per day for a category over up to the last ten days; 0 before it has been sampled.
-        // Standard falls back to the global average until it has samples of its own.
+        // Points per day over up to the last ten days, 0 before sampling; Standard falls back to the global average until it has samples.
         public float GetCategoryAverageRate(string categoryKey)
         {
             if (categoryKey != null && categoryRateSamples.TryGetValue(categoryKey, out List<float> samples) && samples.Count > 0)
@@ -155,7 +153,6 @@ namespace CM_Semi_Random_Research
             }
         }
 
-        // Drops data kept for projects that are finished or no longer exist.
         private void PruneFinishedProjects()
         {
             foreach (string defName in projectDataCache.Keys.ToList())
@@ -179,7 +176,6 @@ namespace CM_Semi_Random_Research
             return projectDef;
         }
 
-        // Records the project's rate since the last sample and returns its progress change.
         private float SampleProjectRate(ResearchProjectDef project)
         {
             if (project == null) return 0f;
@@ -310,7 +306,6 @@ namespace CM_Semi_Random_Research
             return GenDate.DateShortStringAt(ticks, Find.WorldGrid.LongLatOf(map.Tile));
         }
 
-        // A time left, or the date it ends on when "Show completion dates" is on.
         public static string FormatEstimate(float daysToCompletion)
         {
             if (daysToCompletion > 0f && ShowDates && DateAfter(daysToCompletion) is string date)

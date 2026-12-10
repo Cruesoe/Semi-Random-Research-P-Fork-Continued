@@ -42,7 +42,8 @@ namespace CM_Semi_Random_Research
             Rect headerRect = new Rect(rect.x, currentY, rect.width, headerHeight);
 
             float separatorWidth = 1f;
-            string progressText = GetProjectCostText(project);
+            bool showPercent = project.ProgressApparent > 0f && ResearchLevels.HidesCost(project);
+            string progressText = showPercent ? GetProjectPercentText(project) : GetProjectCostText(project);
 
             CardRowLayout layout = ComputeCardRowLayout(headerRect, headerHeight, costColumnWidth);
             Rect iconRect = layout.IconRect;
@@ -104,7 +105,6 @@ namespace CM_Semi_Random_Research
                 }
             }
 
-            // The Foundation/Emergence tag and the Paused tag share the line under the name.
             string nodeTag = GetNodeTechTag(project);
             string cardTag = nodeTag;
             if (isPaused)
@@ -115,7 +115,6 @@ namespace CM_Semi_Random_Research
 
             if (!cardTag.NullOrEmpty())
             {
-                // Same two-line layout as the offer cards.
                 Rect taggedNameRect = new Rect(nameRect.x, nameRect.y + 2f, nameRect.width, 22f);
                 Rect tagRect = new Rect(nameRect.x, nameRect.y + 24f, nameRect.width, 22f);
 
@@ -134,7 +133,7 @@ namespace CM_Semi_Random_Research
                 Widgets.Label(nameRect, SafeLabel(project));
             }
 
-            DrawCostColumn(costRect, project, progressText, isPaused ? PausedTextColor : new Color(1f, 1f, 1f, 0.8f));
+            DrawCostColumn(costRect, project, progressText, isPaused ? PausedTextColor : new Color(1f, 1f, 1f, 0.8f), !showPercent);
 
             if (SemiRandomResearchMod.settings.allowSwitchingResearch)
             {
@@ -169,7 +168,6 @@ namespace CM_Semi_Random_Research
                 browsingRelatedProject = false;
             }
 
-            // The standard project's card also shows the timings panel and the graph.
             if (isMainProject)
             {
                 currentY += headerHeight + sectionSpacing;

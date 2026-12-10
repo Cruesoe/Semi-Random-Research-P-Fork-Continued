@@ -162,7 +162,7 @@ namespace CM_Semi_Random_Research
                 ResearchProjectDef project = history[i]?.project;
                 if (project == null)
                     continue;
-                width = Mathf.Max(width, Text.CalcSize(project.CostApparent.ToString("N0")).x + 12f);
+                width = Mathf.Max(width, (ResearchLevels.HidesCost(project) ? ResearchLevels.Width : Text.CalcSize(project.CostApparent.ToString("N0")).x) + 12f);
             }
             return width;
         }
@@ -250,7 +250,8 @@ namespace CM_Semi_Random_Research
             Text.Anchor = TextAnchor.MiddleCenter;
             bool wordWrap = Text.WordWrap;
             Text.WordWrap = false;
-            Widgets.Label(layout.CostRect, projectDef.CostApparent.ToString("N0"));
+            if (!ResearchLevels.Draw(layout.CostRect, projectDef))
+                Widgets.Label(layout.CostRect, projectDef.CostApparent.ToString("N0"));
             Text.WordWrap = wordWrap;
             if (!themed && isSelected && IsRepaint)
                 DrawTransparentBox(drawRect, Color.Lerp(structureAccent, Color.white, 0.3f), 2f);
@@ -330,7 +331,6 @@ namespace CM_Semi_Random_Research
                 currentY += headerHeight + 4f;
                 float listHeight = leftRect.height - totalFooterHeight - currentY;
                 float listWidth = leftRect.width;
-                // Projects set aside by a snoozed prerequisite follow under their own heading.
                 float blockedTop = snoozed.Count * (HistoryCardHeight + HistoryCardGap);
                 float viewHeight = blocked.Count > 0
                     ? blockedTop + BlockedHeaderHeight + blocked.Count * (HistoryCardHeight + HistoryCardGap) - HistoryCardGap

@@ -5,7 +5,6 @@ using Verse;
 
 namespace CM_Semi_Random_Research
 {
-    // The timings panel under the standard research card: research speed, the current project and all remaining research (or the current era's).
     public partial class MainTabWindow_NextResearch
     {
         private const float TimingsHeight = 54f;
@@ -15,7 +14,6 @@ namespace CM_Semi_Random_Research
         private readonly List<TimingStat> timings = new List<TimingStat>();
         private float timingsBuiltAt = -1f;
 
-        // One tile: a gray label over its value, with the explanation as its tooltip.
         private readonly struct TimingStat
         {
             public readonly string Label;
@@ -75,8 +73,7 @@ namespace CM_Semi_Random_Research
                     measured ? ResearchRateTracker.FormatEstimate(work / rate) : unknown, measured ? tip : noRateTip));
             }
 
-            // Every unfinished project that counts toward the estimates, available or not. With the era setting, only those
-            // of the player's current tech level.
+            // Unfinished projects counting toward the estimates, available or not; with the era setting, only the current tech level's.
             bool eraOnly = SemiRandomResearchMod.settings != null && SemiRandomResearchMod.settings.timingsShowCurrentEra;
             TechLevel era = Faction.OfPlayer.def.techLevel;
             float treeWork = 0f;
@@ -106,7 +103,6 @@ namespace CM_Semi_Random_Research
             return date == null ? string.Empty : "\n\n" + "CM_Semi_Random_Research_TimingFinishes".Translate(date);
         }
 
-        // Equal tiles split by dividers, each a gray label over its value, both centered in the tile.
         private void DrawTimings(Rect rect)
         {
             RefreshTimings();

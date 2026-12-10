@@ -7,8 +7,7 @@ using Verse;
 
 namespace CM_Semi_Random_Research
 {
-    // Medieval Overhaul caches one schematic answer for every project for 250 ticks, so checking many projects in a row
-    // gives them all the first project's answer. Clears that cache whenever CanStartNow moves to another schematic project.
+    // Medieval Overhaul caches one schematic answer for all projects for 250 ticks; clears it when CanStartNow moves to another schematic project.
     [StaticConstructorOnStartup]
     public static class MedievalOverhaul_Integration
     {

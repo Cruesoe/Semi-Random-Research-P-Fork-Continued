@@ -8,7 +8,7 @@ using Verse.Sound;
 
 namespace CM_Semi_Random_Research
 {
-    // Adds a "Semi Random" button to YART's window. The click is taken in a prefix so it cannot also drag the canvas.
+    // The click is taken in a prefix so it cannot also drag the canvas.
     [StaticConstructorOnStartup]
     public static class Yart_Integration
     {

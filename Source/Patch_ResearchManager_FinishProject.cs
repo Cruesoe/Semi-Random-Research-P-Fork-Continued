@@ -7,8 +7,7 @@ using Verse;
 
 namespace CM_Semi_Random_Research
 {
-    // Vanilla finishes unfinished prerequisites first, through nested FinishProject calls, passing on the caller's flags.
-    // Each project is collected once it is marked finished, and the whole chain is handed to the tracker when the outermost call returns.
+    // Vanilla finishes unfinished prerequisites through nested FinishProject calls; the whole chain goes to the tracker when the outermost call returns.
     [HarmonyPatch(typeof(ResearchManager), nameof(ResearchManager.FinishProject))]
     public static class Patch_ResearchManager_FinishProject
     {
@@ -176,12 +175,9 @@ namespace CM_Semi_Random_Research
 
             List<string> unlockedItems = new List<string>();
 
-            List<Def> unlockedDefs = proj.UnlockedDefs;
-            if (unlockedDefs != null)
-            {
-                for (int i = 0; i < unlockedDefs.Count; i++)
-                    unlockedItems.Add(unlockedDefs[i].LabelCap);
-            }
+            List<Def> unlockedDefs = UnlocksNow.ObtainableOnly(UnlocksNow.TreeList(proj));
+            for (int i = 0; i < unlockedDefs.Count; i++)
+                unlockedItems.Add(unlockedDefs[i].LabelCap);
 
             List<ThingDef> sowUnlocks = SowUnlocksFor(proj);
             if (sowUnlocks != null)

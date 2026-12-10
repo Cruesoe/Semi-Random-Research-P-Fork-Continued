@@ -8,8 +8,7 @@ using Verse;
 
 namespace CM_Semi_Random_Research
 {
-    // Node Research measures era progress from the projects on the Main tab, and only moves them there while its own window
-    // is open. This counts the projects its collapse would put on Main, wherever they sit now, so Emergence is not offered early.
+    // Counts the projects Node Research's collapse would put on its Main tab, wherever they sit now, so Emergence is not offered early.
     public static class NodeResearchAdvancement
     {
         private static FieldInfo settingsField;

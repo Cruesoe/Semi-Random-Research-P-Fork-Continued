@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Semi Random Research's tab on UI Rethemed - Core's settings page. The mod reads these colors by key
-       (UIRethemedSkin.CategoryColor); the defaults are the mod's own era, Anomaly and Gravship colors. -->
+  <!-- The mod reads these colors by key; the defaults are its own era, Anomaly and Gravship colors. -->
   <UIRethemed.Core.ModThemeDef>
     <defName>SemiRandomResearch_Theme</defName>
     <label>semi random research</label>

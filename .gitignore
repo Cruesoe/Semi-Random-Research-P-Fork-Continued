@@ -1,4 +1,3 @@
-## IDE and user-local settings
 .vs/
 .idea/
 .vscode/
@@ -11,21 +10,17 @@
 Directory.Build.props
 Directory.Build.targets
 
-## Local agent instructions
 AGENTS.md
 
-## Build and test outputs
 [Bb]in/
 [Oo]bj/
 [Tt]est[Rr]esult*/
 *.pdb
 *.cache
 
-## OS
 Thumbs.db
 Desktop.ini
 
-# Local build files and agent notes, kept on disk but never tracked
 CLAUDE.md
 **/Properties/AssemblyInfo.cs
 Tools/Screenshots/

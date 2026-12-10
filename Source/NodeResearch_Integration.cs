@@ -8,7 +8,6 @@ using Verse.Sound;
 
 namespace CM_Semi_Random_Research
 {
-    // Adds a "switch to Semi Random Research" button to Node Research's graph controls.
     [StaticConstructorOnStartup]
     public static class NodeResearch_Integration
     {

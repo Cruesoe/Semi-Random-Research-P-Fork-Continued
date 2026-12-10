@@ -63,7 +63,7 @@ namespace CM_Semi_Random_Research
                     float costMultiplier = selectedProject.CostFactor(Faction.OfPlayer.def.techLevel);
                     Rect techLevelMultilplierDescriptionRect = new Rect(0f, currentY, viewRect.width, 0f);
                     string text = "TechLevelTooLow".Translate(Faction.OfPlayer.def.techLevel.ToStringHuman(), selectedProject.techLevel.ToStringHuman(), (1f / costMultiplier).ToStringPercent());
-                    if (costMultiplier != 1f)
+                    if (costMultiplier != 1f && !ResearchLevels.HidesCosts)
                     {
                         text += " " + "ResearchCostComparison".Translate(selectedProject.baseCost.ToString("F0"), selectedProject.CostApparent.ToString("F0"));
                     }
@@ -134,7 +134,7 @@ namespace CM_Semi_Random_Research
         private const float SectionTitleHeight = 30f;
         private const float SectionPad = 8f;
 
-        // Opens a titled section: a panel when themed, else a heading. Returns the area for its rows.
+        // A panel when themed, else a heading; returns the area for its rows.
         private static Rect SectionBegin(Rect rect, string title, string icon, float rowsHeight, GameFont headingFont)
         {
             ResearchSkin skin = ResearchSkin.Active;
@@ -151,7 +151,6 @@ namespace CM_Semi_Random_Research
             return new Rect(rect.x, heading.yMax + 6f, rect.width, rowsHeight);
         }
 
-        // The y below a section opened by SectionBegin, with the gap before the next one.
         private static float SectionEnd(Rect rowsRect) => rowsRect.yMax + (ResearchSkin.Active != null ? SectionPad + 10f : 10f);
 
         private static int CountUnfinished(List<ResearchProjectDef> projects)
@@ -402,19 +401,21 @@ namespace CM_Semi_Random_Research
             return cached;
         }
 
-        // A card's icon: its first unlockable, else Node Research's era icon for an emergence project.
+        // A card's icon: Node Research's era icon for an emergence project, else its first unlockable.
         private void DrawProjectIcon(Rect rect, ResearchProjectDef project)
         {
+            Texture2D era = NodeResearch.EmergenceIcon(project);
+            if (era != null)
+            {
+                GUI.DrawTexture(rect, era, ScaleMode.ScaleToFit);
+                return;
+            }
             Def firstUnlockable = GetFirstUnlockable(project);
             if (firstUnlockable != null)
             {
                 try { DefIcons.Draw(rect, firstUnlockable); }
                 catch (Exception) { }
-                return;
             }
-            Texture2D era = NodeResearch.EmergenceIcon(project);
-            if (era != null)
-                GUI.DrawTexture(rect, era, ScaleMode.ScaleToFit);
         }
 
         private float DrawUnlockableHyperlinks(Rect rect, ResearchProjectDef project)
@@ -427,7 +428,6 @@ namespace CM_Semi_Random_Research
 
             float yMin = rect.yMin;
 
-            // Tiles in as many columns as fit, each a large icon in a sunken well over its name.
             const int maxVisibleIcons = 20;
             const float minTileWidth = 100f;
             const float tileGap = 6f;
@@ -472,7 +472,6 @@ namespace CM_Semi_Random_Research
             return SectionEnd(area) - yMin;
         }
 
-        // One unlock: its icon in a sunken well above its name (two lines at most), the full name as a tooltip; a click opens its info card.
         private void DrawUnlockTile(Rect tile, Def def, Color accent)
         {
             const float iconSize = 42f;
@@ -647,7 +646,7 @@ namespace CM_Semi_Random_Research
 
         private float DrawContentSource(Rect rect, ResearchProjectDef project)
         {
-            if (project.modContentPack == null || project.modContentPack.IsCoreMod)
+            if (!Prefs.DevMode || project.modContentPack == null || project.modContentPack.IsCoreMod)
             {
                 return 0f;
             }
