@@ -32,12 +32,21 @@ namespace CM_Semi_Random_Research
             return result;
         }
 
-        // A new list of the project's unlocks as the research tree shows them, so mods that hide defs there (NanameWalls' diagonal walls) hide them here too.
+        // TreeList results per project; cleared when the research window opens, as the vanilla tree clears its own.
+        private static readonly Dictionary<ResearchProjectDef, List<Def>> treeLists = new Dictionary<ResearchProjectDef, List<Def>>();
+
+        public static void ClearTreeLists() => treeLists.Clear();
+
+        // The project's unlocks as the research tree shows them, so mods that hide defs there (NanameWalls' diagonal walls) hide them here too. Shared: never modify it.
         public static List<Def> TreeList(ResearchProjectDef project)
         {
-            List<Def> result = new List<Def>();
             if (project == null)
-                return result;
+                return new List<Def>();
+            if (treeLists.TryGetValue(project, out List<Def> cached))
+                return cached;
+
+            List<Def> result = new List<Def>();
+            treeLists[project] = result;
             try
             {
                 List<Pair<ResearchPrerequisitesUtility.UnlockedHeader, List<Def>>> groups = ResearchPrerequisitesUtility.UnlockedDefsGroupedByPrerequisites(project);

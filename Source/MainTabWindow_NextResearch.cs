@@ -452,16 +452,11 @@ namespace CM_Semi_Random_Research
         private static bool ShowsAsDependent(ResearchProjectDef dependent) =>
             dependent != null && !dependent.IsFinished && !Compatibility.IsHiddenResearch(dependent);
 
-        private static string TooltipTitle(ResearchProjectDef project)
-        {
-            return SafeLabel(project);
-        }
-
         private string GetDependentResearchTooltip(ResearchProjectDef project)
         {
             List<ResearchProjectDef> dependents = GetDependentResearch(project);
             if (dependents.NullOrEmpty())
-                return TooltipTitle(project);
+                return SafeLabel(project);
 
             int unfinishedCount = 0;
             for (int i = 0; i < dependents.Count; i++)
@@ -470,9 +465,9 @@ namespace CM_Semi_Random_Research
                     unfinishedCount++;
             }
             if (unfinishedCount == 0)
-                return TooltipTitle(project);
+                return SafeLabel(project);
 
-            StringBuilder tooltip = new StringBuilder(TooltipTitle(project));
+            StringBuilder tooltip = new StringBuilder(SafeLabel(project));
             tooltip.Append("\n\n");
             tooltip.Append("CM_Semi_Random_Research_RequiredForResearchCount".Translate(unfinishedCount));
 
@@ -663,6 +658,8 @@ namespace CM_Semi_Random_Research
             }
 
             cachedFirstUnlockable.Clear();
+            UnlocksNow.ClearTreeLists();
+            percentTextCache.Clear();
             cachedMatchingBench = null;
             cachedMatchingBenchProject = null;
             cachedLeftListsRevision = -1;

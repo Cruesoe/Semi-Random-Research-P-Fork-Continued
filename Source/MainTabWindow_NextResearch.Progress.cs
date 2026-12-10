@@ -514,10 +514,18 @@ namespace CM_Semi_Random_Research
             if (total <= 0)
                 return string.Empty;
 
+            string percent = ((float)completed / total * 100f).ToString("F0");
+            if (ResearchLevels.HidesCosts)
+                return "CM_Semi_Random_Research_UnifiedProgressTooltipNoPoints".Translate(
+                    completed,
+                    total,
+                    percent,
+                    FormatRemainingEta(remainingCost));
+
             return "CM_Semi_Random_Research_UnifiedProgressTooltip".Translate(
                 completed,
                 total,
-                ((float)completed / total * 100f).ToString("F0"),
+                percent,
                 spentCost.ToString("N0"),
                 (spentCost + remainingCost).ToString("N0"),
                 FormatRemainingEta(remainingCost));

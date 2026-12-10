@@ -156,6 +156,20 @@ namespace CM_Semi_Random_Research
             return text;
         }
 
+        // Per project; an entry is rebuilt only when that project's progress changes. Window lifetime.
+        private readonly Dictionary<ResearchProjectDef, Pair<float, string>> percentTextCache =
+            new Dictionary<ResearchProjectDef, Pair<float, string>>();
+
+        private string GetProjectPercentText(ResearchProjectDef project)
+        {
+            float percent = project.ProgressPercent;
+            if (percentTextCache.TryGetValue(project, out Pair<float, string> cached) && cached.First == percent)
+                return cached.Second;
+            string text = percent.ToStringPercent();
+            percentTextCache[project] = new Pair<float, string>(percent, text);
+            return text;
+        }
+
         // Each category's average research speed, read from the rate tracker at most once a game hour.
         private readonly Dictionary<string, float> cachedCategoryRates = new Dictionary<string, float>();
         private int cachedCategoryRatesTick = -1;
@@ -198,7 +212,7 @@ namespace CM_Semi_Random_Research
             return text;
         }
 
-        private void DrawCostColumn(Rect costRect, ResearchProjectDef project, string costText, Color costColor)
+        private void DrawCostColumn(Rect costRect, ResearchProjectDef project, string costText, Color costColor, bool levels = true)
         {
             bool wordWrap = Text.WordWrap;
             Text.WordWrap = false;
@@ -207,14 +221,14 @@ namespace CM_Semi_Random_Research
             if (duration == null)
             {
                 GUI.color = costColor;
-                if (!ResearchLevels.Draw(costRect, project))
+                if (!levels || !ResearchLevels.Draw(costRect, project))
                     Widgets.Label(costRect, costText);
             }
             else
             {
                 GUI.color = costColor;
                 Rect top = new Rect(costRect.x, costRect.y + 2f, costRect.width, 22f);
-                if (!ResearchLevels.Draw(top, project))
+                if (!levels || !ResearchLevels.Draw(top, project))
                     Widgets.Label(top, costText);
                 GUI.color = new Color(0.62f, 0.62f, 0.62f, costColor.a);
                 Widgets.Label(new Rect(costRect.x, costRect.y + 24f, costRect.width, 22f), duration);
