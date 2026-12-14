@@ -9,6 +9,7 @@ using Verse;
 namespace SemiRandomResearchUIRethemed
 {
     // Every Core call sits in its own non-inlined method inside try/catch, so a Core API change fails into ResearchSkin.Fail.
+    [StaticConstructorOnStartup]
     public sealed class UIRethemedSkin : ResearchSkin
     {
         private const string PackageId = "cruesoe.semirandompfork.continued";
