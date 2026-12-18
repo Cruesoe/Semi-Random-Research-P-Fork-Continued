@@ -42,8 +42,21 @@ namespace CM_Semi_Random_Research
         public bool timingsShowCurrentEra = false;
         public bool matchUIRethemed = true;
 
+        // With every available project shown, the settings that pick a random few have no effect.
+        public bool ShowAllProjects => amountSelection == ChoiceAmountSelection.All;
+
         public bool AllowOneHigherTechProjectActive =>
-            allowOneHigherTechProject && !ResearchTabWindowSwitcher.NodeResearchInstalled;
+            allowOneHigherTechProject && !ResearchTabWindowSwitcher.NodeResearchInstalled && !ShowAllProjects;
+
+        public bool RerollAllEveryTimeActive => rerollAllEveryTime || ShowAllProjects;
+
+        public ManualReroll ManualRerollActive => ShowAllProjects ? ManualReroll.None : allowManualReroll;
+
+        public int ReofferAfterRerollsActive => ShowAllProjects ? 0 : reofferAfterAmountOfRerolls;
+
+        public bool EqualizeCostActive => equalizeCost && !ShowAllProjects;
+
+        public bool AdaptiveSizeActive => adaptiveSize && !ShowAllProjects;
 
         public bool RestrictToFactionTechLevelActive =>
             restrictToFactionTechLevel || ResearchTabWindowSwitcher.NodeResearchInstalled;
@@ -199,7 +212,7 @@ namespace CM_Semi_Random_Research
             Checkbox(listing, "ShowGraph", ref showResearchRateGraph);
             Checkbox(listing, "ShowCompletionDates", ref showCompletionDates);
             Checkbox(listing, "TimingsCurrentEra", ref timingsShowCurrentEra);
-            Checkbox(listing, "AdaptiveSize", ref adaptiveSize);
+            Checkbox(listing, "AdaptiveSize", ref adaptiveSize, ShowAllLockedTip);
             // Only with UI Rethemed - Core, which loads the add-on that supplies the look.
             Checkbox(listing, "MatchUIRethemed", ref matchUIRethemed,
                 ResearchSkin.Available ? null : "CM_Semi_Random_Research_Setting_MatchUIRethemed_LockedTip".Translate().ToString());
@@ -259,13 +272,14 @@ namespace CM_Semi_Random_Research
             bool oneHigher = !nodeResearch && allowOneHigherTechProject;
             string oneHigherTip = nodeResearch
                 ? "CM_Semi_Random_Research_Setting_OneHigher_DisabledTip".Translate()
-                : "CM_Semi_Random_Research_Setting_Allow_One_Higher_Tech_Project_Description".Translate();
-            CheckRow(listing, "CM_Semi_Random_Research_Setting_Allow_One_Higher_Tech_Project_Label".Translate(), ref oneHigher, oneHigherTip, !nodeResearch);
-            if (!nodeResearch)
+                : ShowAllLockedTip ?? "CM_Semi_Random_Research_Setting_Allow_One_Higher_Tech_Project_Description".Translate();
+            bool oneHigherEnabled = !nodeResearch && !ShowAllProjects;
+            CheckRow(listing, "CM_Semi_Random_Research_Setting_Allow_One_Higher_Tech_Project_Label".Translate(), ref oneHigher, oneHigherTip, oneHigherEnabled);
+            if (oneHigherEnabled)
                 allowOneHigherTechProject = oneHigher;
 
             Checkbox(listing, "Allow_Switching_Research", ref allowSwitchingResearch);
-            Checkbox(listing, "Equalize_Cost", ref equalizeCost);
+            Checkbox(listing, "Equalize_Cost", ref equalizeCost, ShowAllLockedTip);
 
             string progressAddChoiceTooltip = EnumTooltip<ProgressAddsChoice>(
                 "CM_Semi_Random_Research_Setting_Progress_Adds_Choice_Description",
@@ -288,7 +302,7 @@ namespace CM_Semi_Random_Research
 
         private void RerollSection(Listing_Standard listing)
         {
-            Checkbox(listing, "Reroll_All_Every_Time", ref rerollAllEveryTime);
+            Checkbox(listing, "Reroll_All_Every_Time", ref rerollAllEveryTime, ShowAllLockedTip);
 
             string rerollTooltip = EnumTooltip<ManualReroll>(
                 "CM_Semi_Random_Research_Setting_Manual_Reroll_Description",
@@ -306,12 +320,12 @@ namespace CM_Semi_Random_Research
             }
             DoButtonOption(rerollRect,
                 ("CM_Semi_Random_Research_Setting_Manual_Reroll_" + (pendingManualReroll ?? allowManualReroll) + "_Label").Translate(),
-                rerollTooltip, manualRerollOptions, rerollRect.width / 10, rerollRect.width / 10);
+                ShowAllLockedTip ?? rerollTooltip, manualRerollOptions, rerollRect.width / 10, rerollRect.width / 10, !ShowAllProjects);
 
             // Projects are suppressed after manual rerolls and after the reroll when a project is finished.
             bool rerollsHappen = allowManualReroll != ManualReroll.None || rerollAllEveryTime;
             IntSetting(listing, "Prevent_Rerolled_From_Appearing", ref reofferAfterAmountOfRerolls, 0,
-                rerollsHappen ? null : "CM_Semi_Random_Research_Setting_Prevent_Rerolled_LockedTip".Translate().ToString());
+                ShowAllLockedTip ?? (rerollsHappen ? null : "CM_Semi_Random_Research_Setting_Prevent_Rerolled_LockedTip".Translate().ToString()));
         }
 
         private void LimitsSection(Listing_Standard listing)
@@ -327,10 +341,14 @@ namespace CM_Semi_Random_Research
             {
                 pendingAmountSelection = ChoiceAmountSelection.PerColonist;
             }
+            if (listing.RadioButton("CM_Semi_Random_Research_Setting_All_Projects_Count_Label".Translate(), shownAmountSelection == ChoiceAmountSelection.All, 8f, "CM_Semi_Random_Research_Setting_All_Projects_Count_Description".Translate()))
+            {
+                pendingAmountSelection = ChoiceAmountSelection.All;
+            }
 
             // A constant count of 0 would offer nothing; per colonist, colonists can add choices to a base of 0.
             int minimumProjects = amountSelection == ChoiceAmountSelection.Static ? 1 : 0;
-            IntSetting(listing, "Available_Projects_Count", ref availableProjectCount, minimumProjects);
+            IntSetting(listing, "Available_Projects_Count", ref availableProjectCount, minimumProjects, ShowAllLockedTip);
             if (availableProjectCount < minimumProjects)
                 availableProjectCount = minimumProjects;
             if (availableProjectCount > maxProjectCount)
@@ -340,7 +358,7 @@ namespace CM_Semi_Random_Research
 
             // Only the per colonist count uses these two.
             bool perColonist = amountSelection == ChoiceAmountSelection.PerColonist;
-            string perColonistTip = perColonist ? null : "CM_Semi_Random_Research_Setting_PerColonist_LockedTip".Translate().ToString();
+            string perColonistTip = ShowAllLockedTip ?? (perColonist ? null : "CM_Semi_Random_Research_Setting_PerColonist_LockedTip".Translate().ToString());
             IntSetting(listing, "Additional_Project_Per_XColonists", ref additionalProjectPerXColonists, 1, perColonistTip);
             IntSetting(listing, "Max_Projects", ref maxProjectCount, 1, perColonistTip);
             if (perColonist && availableProjectCount > maxProjectCount)
@@ -383,6 +401,8 @@ namespace CM_Semi_Random_Research
                 return active && Widgets.ButtonInvisible(rect);
             return Widgets.ButtonText(rect, label, active: active);
         }
+
+        private string ShowAllLockedTip => ShowAllProjects ? "CM_Semi_Random_Research_Setting_ShowAll_LockedTip".Translate().ToString() : null;
 
         // Labeled by <stem>_Label with <stem>_Description as its tooltip; with lockedTip, greyed out and inert.
         private static void Checkbox(Listing_Standard listing, string keyStem, ref bool value, string lockedTip = null)

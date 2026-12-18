@@ -1,4 +1,4 @@
-﻿using RimWorld;
+using RimWorld;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -302,6 +302,9 @@ namespace CM_Semi_Random_Research
             float viewHeight = Mathf.Max(leftScrollHeightForFrame, 1f);
             Rect scrollViewRect = new Rect(0f, 0f, scrollOutRect.width - 16f, viewHeight);
             bool useScroll = viewHeight > scrollOutRect.height + 1f;
+            // Cards scrolled out of view are skipped, so a long list of every available project stays cheap to draw.
+            float visibleTop = useScroll ? leftScrollPosition.y - buttonHeight : float.MinValue;
+            float visibleBottom = useScroll ? leftScrollPosition.y + scrollOutRect.height : float.MaxValue;
             if (useScroll)
             {
                 Widgets.BeginScrollView(scrollOutRect, ref leftScrollPosition, scrollViewRect);
@@ -385,7 +388,8 @@ namespace CM_Semi_Random_Research
                 for (int p = 0; p < groupProjects.Count; p++)
                 {
                     Rect buttonRect = new Rect(0f, currentY, scrollViewRect.width, buttonHeight);
-                    DrawResearchButton(ref buttonRect, groupProjects[p], sharedCostColumnWidth);
+                    if (currentY >= visibleTop && currentY <= visibleBottom)
+                        DrawResearchButton(ref buttonRect, groupProjects[p], sharedCostColumnWidth);
                     currentY += buttonHeight + researchProjectGapHeight;
                 }
             }
@@ -414,7 +418,8 @@ namespace CM_Semi_Random_Research
                 for (int i = 0; i < cachedAnomalyBasic.Count; i++)
                 {
                     Rect buttonRect = new Rect(0f, currentY, scrollViewRect.width, buttonHeight);
-                    DrawResearchButton(ref buttonRect, cachedAnomalyBasic[i], sharedCostColumnWidth);
+                    if (currentY >= visibleTop && currentY <= visibleBottom)
+                        DrawResearchButton(ref buttonRect, cachedAnomalyBasic[i], sharedCostColumnWidth);
                     currentY += buttonHeight + researchProjectGapHeight;
                 }
             }
@@ -435,7 +440,8 @@ namespace CM_Semi_Random_Research
                 for (int i = 0; i < cachedAnomalyAdvanced.Count; i++)
                 {
                     Rect buttonRect = new Rect(0f, currentY, scrollViewRect.width, buttonHeight);
-                    DrawResearchButton(ref buttonRect, cachedAnomalyAdvanced[i], sharedCostColumnWidth);
+                    if (currentY >= visibleTop && currentY <= visibleBottom)
+                        DrawResearchButton(ref buttonRect, cachedAnomalyAdvanced[i], sharedCostColumnWidth);
                     currentY += buttonHeight + researchProjectGapHeight;
                 }
             }
@@ -456,7 +462,8 @@ namespace CM_Semi_Random_Research
                 for (int i = 0; i < cachedGravshipProjects.Count; i++)
                 {
                     Rect buttonRect = new Rect(0f, currentY, scrollViewRect.width, buttonHeight);
-                    DrawResearchButton(ref buttonRect, cachedGravshipProjects[i], sharedCostColumnWidth);
+                    if (currentY >= visibleTop && currentY <= visibleBottom)
+                        DrawResearchButton(ref buttonRect, cachedGravshipProjects[i], sharedCostColumnWidth);
                     currentY += buttonHeight + researchProjectGapHeight;
                 }
             }
@@ -474,7 +481,8 @@ namespace CM_Semi_Random_Research
                 for (int i = 0; i < otherProjects.Count; i++)
                 {
                     Rect buttonRect = new Rect(0f, currentY, scrollViewRect.width, buttonHeight);
-                    DrawResearchButton(ref buttonRect, otherProjects[i], sharedCostColumnWidth);
+                    if (currentY >= visibleTop && currentY <= visibleBottom)
+                        DrawResearchButton(ref buttonRect, otherProjects[i], sharedCostColumnWidth);
                     currentY += buttonHeight + researchProjectGapHeight;
                 }
             }
@@ -510,7 +518,7 @@ namespace CM_Semi_Random_Research
 
             DrawDivider(footerContainerRect.x, footerContainerRect.y, footerContainerRect.width, 0.6f);
 
-            bool showRerollButton = SemiRandomResearchMod.settings.allowManualReroll != ManualReroll.None;
+            bool showRerollButton = SemiRandomResearchMod.settings.ManualRerollActive != ManualReroll.None;
             int buttonCount = showRerollButton ? 3 : 2;
             if (!showRerollButton)
                 buttonSpacing = Mathf.Max(buttonSpacing, (footerContainerRect.width - footerButtonWidth * 2) / 3);
