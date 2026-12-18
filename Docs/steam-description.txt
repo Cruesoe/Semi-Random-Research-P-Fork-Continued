@@ -24,7 +24,7 @@ Instead of choosing freely from the entire research tree, you choose from a few 
 
 [h2]Settings[/h2]
 [list]
-[*][b]Number of choices[/b]: a constant number, or more choices as the colony grows.
+[*][b]Number of choices[/b]: a constant number, more choices as the colony grows, or every available project.
 [*][b]Rerolls[/b]: reroll every choice when a project is finished, and allow manual rerolls never, once per project or always.
 [*][b]Which projects are offered[/b]: restrict offers to your faction's tech level, finish the lowest tech level first, allow one higher-tech project, and balance the cost of the offers.
 [*][b]Partially researched projects[/b]: offer them normally, never, as a replacement choice or as an extra choice.

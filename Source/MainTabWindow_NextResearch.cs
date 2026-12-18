@@ -1,4 +1,4 @@
-﻿using RimWorld;
+using RimWorld;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -168,6 +168,17 @@ namespace CM_Semi_Random_Research
         }
 
         private static bool Clicked(Rect rect) => ResearchWidgets.Clicked(rect);
+
+        private int showAllOffersTick = -1;
+
+        // With every available project shown, a new bench or tech level adds projects while the window is open.
+        private void RefreshShowAllOffers(ResearchTracker tracker, int tick)
+        {
+            if (!SemiRandomResearchMod.settings.ShowAllProjects || (tick >= showAllOffersTick && tick - showAllOffersTick < 60))
+                return;
+            showAllOffersTick = tick;
+            tracker.GetCurrentlyAvailableProjects();
+        }
 
         private void RefreshCanStartNow(int tick)
         {
@@ -723,8 +734,17 @@ namespace CM_Semi_Random_Research
                 cachedOffersRevision = researchTracker.OffersRevision;
                 CopyAvailableProjects(researchTracker.PeekAvailableProjects());
 
-                RebuildAnimationOrder(currentAvailableProjects, 0f);
-                lastRerollTime = Time.realtimeSinceStartup;
+                // The full list changes as projects become available, so it appears at once instead of cascading in.
+                if (SemiRandomResearchMod.settings.ShowAllProjects)
+                {
+                    RebuildAnimationOrder(currentAvailableProjects, 1f);
+                    SetAllHeaderProgress(1f);
+                }
+                else
+                {
+                    RebuildAnimationOrder(currentAvailableProjects, 0f);
+                    lastRerollTime = Time.realtimeSinceStartup;
+                }
                 InvalidateLeftColumnCache();
                 RebuildLeftColumnLists(researchTracker);
                 WarmUnlockCaches();
@@ -783,6 +803,7 @@ namespace CM_Semi_Random_Research
             WarmSelectedUnlocks();
             RecacheMatchingBenchIfNeeded();
             RefreshCanStartNow(tick);
+            RefreshShowAllOffers(researchTracker, tick);
             RefreshRateGraph(tick);
             RefreshTechLevelStats(tick);
             ApplyAdaptiveSize();
@@ -797,7 +818,7 @@ namespace CM_Semi_Random_Research
             float maxHeight = Mathf.Max(baseHeight, bottom);
             float targetHeight = baseHeight;
 
-            if (SemiRandomResearchMod.settings != null && SemiRandomResearchMod.settings.adaptiveSize)
+            if (SemiRandomResearchMod.settings != null && SemiRandomResearchMod.settings.AdaptiveSizeActive)
             {
                 float viewHeight;
                 float outHeight;

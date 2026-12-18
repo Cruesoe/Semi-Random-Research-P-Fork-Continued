@@ -48,11 +48,14 @@
   <CM_Semi_Random_Research_Setting_Progress_Adds_Choice_AddChoiceOnlyOnGain_Description>An additional choice is offered only when the project gains progress.\n\nIf switching between choices is disabled, the choice is not added while a project of the same kind is being researched. Read a book while you could select a project if you want its project added to the choices.</CM_Semi_Random_Research_Setting_Progress_Adds_Choice_AddChoiceOnlyOnGain_Description>
 
   <CM_Semi_Random_Research_Setting_Type_Of_Projects_Count_Label>Number of projects to choose from</CM_Semi_Random_Research_Setting_Type_Of_Projects_Count_Label>
-  <CM_Semi_Random_Research_Setting_Type_Of_Projects_Count_Description>Whether the number of offered projects is fixed or grows with the size of your colony.</CM_Semi_Random_Research_Setting_Type_Of_Projects_Count_Description>
+  <CM_Semi_Random_Research_Setting_Type_Of_Projects_Count_Description>Whether the number of offered projects is fixed, grows with the size of your colony, or covers every project available.</CM_Semi_Random_Research_Setting_Type_Of_Projects_Count_Description>
   <CM_Semi_Random_Research_Setting_Static_Projects_Count_Label>Constant</CM_Semi_Random_Research_Setting_Static_Projects_Count_Label>
   <CM_Semi_Random_Research_Setting_Static_Projects_Count_Description>The number of projects to choose from is constant.</CM_Semi_Random_Research_Setting_Static_Projects_Count_Description>
   <CM_Semi_Random_Research_Setting_Dynamic_Projects_Count_Label>Dynamic: colonists</CM_Semi_Random_Research_Setting_Dynamic_Projects_Count_Label>
   <CM_Semi_Random_Research_Setting_Dynamic_Projects_Count_Description>The number of projects to choose from depends on the number of colonists who can research.</CM_Semi_Random_Research_Setting_Dynamic_Projects_Count_Description>
+  <CM_Semi_Random_Research_Setting_All_Projects_Count_Label>All available</CM_Semi_Random_Research_Setting_All_Projects_Count_Label>
+  <CM_Semi_Random_Research_Setting_All_Projects_Count_Description>Every project that can be offered is listed, in a scrolling list, instead of a few random choices. The other settings still decide which projects can be offered.</CM_Semi_Random_Research_Setting_All_Projects_Count_Description>
+  <CM_Semi_Random_Research_Setting_ShowAll_LockedTip>Has no effect while the number of projects to choose from is "All available".</CM_Semi_Random_Research_Setting_ShowAll_LockedTip>
   <CM_Semi_Random_Research_Setting_Additional_Project_Per_XColonists_Label>Additional choice per X colonists</CM_Semi_Random_Research_Setting_Additional_Project_Per_XColonists_Label>
   <CM_Semi_Random_Research_Setting_Additional_Project_Per_XColonists_Description>One more choice is offered for every X colonists who can research.</CM_Semi_Random_Research_Setting_Additional_Project_Per_XColonists_Description>
   <CM_Semi_Random_Research_Setting_Max_Projects_Label>Maximum number of choices</CM_Semi_Random_Research_Setting_Max_Projects_Label>
