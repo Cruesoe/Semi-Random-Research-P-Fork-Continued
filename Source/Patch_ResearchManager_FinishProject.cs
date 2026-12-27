@@ -30,7 +30,16 @@ namespace CM_Semi_Random_Research
                 silentChain = !doCompletionDialog && !doCompletionLetter;
             finishDepth++;
 
-            // The letter and auto-open settings replace vanilla's completion popup. doCompletionLetter only sends a project's own discovery letter, so it is kept.
+            // UI Rethemed - Research shows its completion card only if its own prefix still finds this set.
+            if (!ResearchTabWindowSwitcher.UIRethemedInstalled)
+                doCompletionDialog = false;
+        }
+
+        // The letter and auto-open settings replace vanilla's completion popup. doCompletionLetter only sends a project's own discovery letter, so it is kept.
+        [HarmonyPrefix]
+        [HarmonyPriority(Priority.Last)]
+        public static void SuppressVanillaPopup(ref bool doCompletionDialog)
+        {
             doCompletionDialog = false;
         }
 
