@@ -4,7 +4,7 @@ Make research progression less predictable without giving up meaningful choices.
 
 ## Features
 
-- Configure how many projects are offered and when they reroll.
+- Configure how many projects are offered (or show every available project) and when they reroll.
 - Snooze unwanted projects, switch between current choices, or let auto-research pick for you.
 - Restrict offers by tech level and balance them by research cost.
 - Track progress with completion history, research-rate graphs, and time estimates.

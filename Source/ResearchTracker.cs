@@ -21,6 +21,9 @@ namespace CM_Semi_Random_Research
         // Offer slots emptied by snoozing, per category. They stay empty until that category next rerolls or finishes a project.
         private Dictionary<string, int> snoozeHeldSlots = new Dictionary<string, int>();
 
+        // Whether the offers were last built with every available project shown.
+        private bool offersShowAll;
+
         public List<ResearchProjectDef> CurrentProject => currentProjects;
 
         // Newest first.
@@ -367,6 +370,8 @@ namespace CM_Semi_Random_Research
             Scribe_Collections.Look(ref snoozeHeldSlots, "snoozeHeldSlots", LookMode.Value, LookMode.Value);
             if (snoozeHeldSlots == null) snoozeHeldSlots = new Dictionary<string, int>();
 
+            Scribe_Values.Look(ref offersShowAll, "offersShowAll", false);
+
             Scribe_Collections.Look(ref completedHistory, "completedHistory", LookMode.Deep);
             if (completedHistory == null)
                 completedHistory = new List<ResearchHistoryEntry>();
@@ -650,9 +655,14 @@ namespace CM_Semi_Random_Research
             return snoozeHeldSlots.TryGetValue(typeKey, out int held) ? held : 0;
         }
 
+        // Above any category's project count, so every eligible project is offered.
+        private const int AllProjectsOfferCount = 100000;
+
         private int TargetOfferCount(string typeKey, int additionalProjects)
         {
             SemiRandomResearchSettings settings = SemiRandomResearchMod.settings;
+            if (settings.ShowAllProjects)
+                return AllProjectsOfferCount;
             return Math.Max(0, Math.Min(settings.availableProjectCount + additionalProjects, settings.maxProjectCount) - HeldSlots(typeKey));
         }
 
@@ -687,6 +697,15 @@ namespace CM_Semi_Random_Research
                 Find.Storyteller.difficulty.AllowedBy(projectDef.hideWhen) &&
                 !ResearchSnoozeTracker.IsExcludedNow(projectDef)).ToList();
 
+            // Leaving "All available": every category rolls fresh offers rather than keeping the first few of the full list.
+            bool showAll = SemiRandomResearchMod.settings.ShowAllProjects;
+            if (offersShowAll && !showAll)
+            {
+                currentAvailableProjects = currentAvailableProjects.Where(x => currentProjects.Contains(x) || additionalAvailableProjects.Contains(x)).ToList();
+                snoozeHeldSlots.Clear();
+            }
+            offersShowAll = showAll;
+
             for (int i = currentProjects.Count - 1; i >= 0; i--)
             {
                 ResearchProjectDef current = currentProjects[i];
@@ -710,7 +729,7 @@ namespace CM_Semi_Random_Research
                 if (currentAvailableValidProjectsOfType.Count == 0)
                     snoozeHeldSlots.Remove(typeKey);
 
-                if (!SemiRandomResearchMod.settings.rerollAllEveryTime ||
+                if (!SemiRandomResearchMod.settings.RerollAllEveryTimeActive ||
                     SemiRandomResearchMod.settings.allowSwitchingResearch ||
                     currentProjectOfType.Empty() ||
                     currentProjectOfType.Any(x => x.IsFinished))
@@ -945,7 +964,7 @@ namespace CM_Semi_Random_Research
 
             allAvailableProjects = allAvailableProjects.InRandomOrder();
 
-            if (SemiRandomResearchMod.settings.reofferAfterAmountOfRerolls > 0)
+            if (SemiRandomResearchMod.settings.ReofferAfterRerollsActive > 0)
             {
                 List<ResearchProjectDef> possibleNotShownRecently = allAvailableProjects.Where(x => !notChosenProjects.ContainsKey(x)).ToList();
 
@@ -966,7 +985,7 @@ namespace CM_Semi_Random_Research
                 allAvailableProjects = possibleNotShownRecently;
             }
 
-            if (SemiRandomResearchMod.settings.equalizeCost && allAvailableProjects.Count() > count && count > 0)
+            if (SemiRandomResearchMod.settings.EqualizeCostActive && allAvailableProjects.Count() > count && count > 0)
             {
                 int amountToRandomlyGenerate = count / 2;
                 int amountToPick = count - amountToRandomlyGenerate;
@@ -1101,7 +1120,7 @@ namespace CM_Semi_Random_Research
                 if (!SemiRandomResearchMod.settings.featureEnabled && !currentAvailableProjects.Contains(newCurrentProject))
                     currentAvailableProjects.Add(newCurrentProject);
 
-                if (SemiRandomResearchMod.settings.rerollAllEveryTime && !SemiRandomResearchMod.settings.allowSwitchingResearch)
+                if (SemiRandomResearchMod.settings.RerollAllEveryTimeActive && !SemiRandomResearchMod.settings.allowSwitchingResearch)
                 {
                     RecordUnchosenOffers(typeKey, newCurrentProject);
                     currentAvailableProjects = currentAvailableProjects.Where(projectDef => GetCategoryKey(projectDef) != typeKey || projectDef == newCurrentProject).ToList();
@@ -1164,7 +1183,7 @@ namespace CM_Semi_Random_Research
         // The other offers leave when a project starts, but their reroll only counts when it finishes, so they take that count now.
         private void RecordUnchosenOffers(string typeKey, ResearchProjectDef chosen)
         {
-            if (SemiRandomResearchMod.settings.reofferAfterAmountOfRerolls <= 0)
+            if (SemiRandomResearchMod.settings.ReofferAfterRerollsActive <= 0)
                 return;
 
             currentRerollState.TryGetValue(typeKey, out int rerollState);
@@ -1178,7 +1197,7 @@ namespace CM_Semi_Random_Research
 
         public void ManageNotChosenByKey(string typeKey)
         {
-            if (SemiRandomResearchMod.settings.reofferAfterAmountOfRerolls == 0)
+            if (SemiRandomResearchMod.settings.ReofferAfterRerollsActive == 0)
             {
                 notChosenProjects.Clear();
             }
@@ -1193,7 +1212,7 @@ namespace CM_Semi_Random_Research
                 {
                     notChosenProjects[rdef] = currentRerollState[typeKey];
                 }
-                notChosenProjects = notChosenProjects.Where(x => GetCategoryKey(x.Key) != typeKey || x.Value > currentRerollState[typeKey] - SemiRandomResearchMod.settings.reofferAfterAmountOfRerolls).ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+                notChosenProjects = notChosenProjects.Where(x => GetCategoryKey(x.Key) != typeKey || x.Value > currentRerollState[typeKey] - SemiRandomResearchMod.settings.ReofferAfterRerollsActive).ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
             }
         }
 
@@ -1204,8 +1223,8 @@ namespace CM_Semi_Random_Research
 
         public bool CanRerollByKey(string typeKey)
         {
-            return SemiRandomResearchMod.settings.allowManualReroll == ManualReroll.Always ||
-                (SemiRandomResearchMod.settings.allowManualReroll == ManualReroll.Once && (!rerolled.ContainsKey(typeKey) || !rerolled[typeKey]));
+            return SemiRandomResearchMod.settings.ManualRerollActive == ManualReroll.Always ||
+                (SemiRandomResearchMod.settings.ManualRerollActive == ManualReroll.Once && (!rerolled.ContainsKey(typeKey) || !rerolled[typeKey]));
         }
 
         public void RerollByKey(string typeKey)
@@ -1258,7 +1277,7 @@ namespace CM_Semi_Random_Research
 
         public bool CanReroll()
         {
-            if (SemiRandomResearchMod.settings.allowManualReroll == ManualReroll.None)
+            if (SemiRandomResearchMod.settings.ManualRerollActive == ManualReroll.None)
                 return false;
             if (all_typeKeys == null) RefreshTypeKeys();
 
@@ -1318,7 +1337,7 @@ namespace CM_Semi_Random_Research
             if (currentProjects.Contains(def))
                 SetCurrentProjectByKey(null, typeKey);
 
-            if (SemiRandomResearchMod.settings.rerollAllEveryTime)
+            if (SemiRandomResearchMod.settings.RerollAllEveryTimeActive)
             {
                 ManageNotChosenByKey(typeKey);
                 currentAvailableProjects = currentAvailableProjects.Where(x => GetCategoryKey(x) != typeKey).ToList();
